@@ -9,8 +9,9 @@
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <style>
 @font-face{font-family:'Libre Bodoni';font-weight:400 700;font-display:block;src:url(/fonts/libre-bodoni.woff2) format('woff2')}
+@font-face{font-family:'Noto Serif Georgian';font-weight:100 900;font-display:swap;src:url(/fonts/noto-serif-georgian.woff2) format('woff2');unicode-range:U+10A0-10FF,U+1C90-1CBF,U+2D00-2D2F}
 html,body{margin:0;height:100%;background:#0b0a09;color:#f1efeb}
-body{display:grid;place-content:center;justify-items:center;gap:22px;padding:24px;box-sizing:border-box;text-align:center;font-family:'Libre Bodoni','Bodoni MT',Didot,serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+body{display:grid;place-content:center;justify-items:center;gap:22px;padding:24px;box-sizing:border-box;text-align:center;font-family:'Libre Bodoni','Noto Serif Georgian','Bodoni MT',Didot,serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 h1{margin:0;font-weight:700;font-size:clamp(22px,1.8vw,34px);line-height:1.2}
 a{color:inherit;font-size:17px;line-height:1.4;padding:10px 0;text-underline-offset:.3em;text-decoration-thickness:1px}
 a:focus-visible{outline:1px solid currentColor;outline-offset:6px}
@@ -19,5 +20,15 @@ a:focus-visible{outline:1px solid currentColor;outline-offset:6px}
 <body>
 <h1>This page does not exist</h1>
 <a href="/">Go to the home page</a>
+<script>
+if (location.pathname.split('/')[1] === 'ka') {
+  document.documentElement.lang = 'ka';
+  document.title = 'გვერდი ვერ მოიძებნა, თიკა ჩოკოშვილი';
+  document.querySelector('h1').textContent = 'ეს გვერდი არ არსებობს';
+  const home = document.querySelector('a');
+  home.textContent = 'მთავარ გვერდზე დაბრუნება';
+  home.href = '/ka';
+}
+</script>
 </body>
 </html>

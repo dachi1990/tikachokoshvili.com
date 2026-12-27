@@ -1,21 +1,34 @@
 // Writes dist/, the folder that goes online: everything in site/ and hosting/files/, plus one HTML
-// file for each address, so that every link has its own title, description and share picture.
-// Run it with "node hosting/build.mjs". It needs nothing but Node.
-import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+// file for each address in English and Georgian, so that every link has its own title, description
+// and share picture. Run it with "node hosting/build.mjs". It needs nothing but Node.
+import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
+import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 
 const ORIGIN = 'https://tikachokoshvili.com';
-const NAME = 'Tika Chokoshvili';
-const ROLE = 'Architect and interior designer';
+const LANGUAGES = [
+  { code: 'en', label: 'English', locale: 'en_US', folder: '', fonts: [] },
+  { code: 'ka', label: 'ქართული', locale: 'ka_GE', folder: 'ka', fonts: ['noto-serif-georgian', 'noto-sans-georgian'] },
+];
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const site = join(root, 'site');
 const dist = join(root, 'dist');
 
+const template = await readFile(join(site, 'index.html'), 'utf8');
+// The words of the site and the sizes of its pictures. A text is [English, Georgian].
+const { UI, PROJECTS, ABOUT, CONTACT, CAPTIONS } = await data('content.js', 'UI,PROJECTS,ABOUT,CONTACT,CAPTIONS');
+const { IMG } = await data('sizes.js', 'IMG');
+
+async function data(file, names) {
+  return vm.runInNewContext(`${await readFile(join(site, 'js', file), 'utf8')};({${names}})`);
+}
+
 const escape = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const address = (language, id) => `/${[language.folder, id].filter(Boolean).join('/')}`;
 
 /** The start of a text for a search result: whole sentences where they fit, otherwise cut after a word. */
 function summary(text, limit = 160) {
@@ -27,61 +40,122 @@ function summary(text, limit = 160) {
   return `${text.slice(0, limit - 1).replace(/[\s,;:]+\S*$/, '')}…`;
 }
 
-/** The pages of the site: address, title, description, share picture and the text without JavaScript. */
-function pages(projects) {
-  const list = projects.map((p) => `<li><a href="/${p.id}">${escape(p.name)}</a>, ${escape(p.type)}, ${escape(p.year)}</li>`).join('');
+/** All pages in one language: address, title, description, share picture and the text without JavaScript. */
+function pages(language) {
+  const index = LANGUAGES.indexOf(language);
+  const t = (value) => (Array.isArray(value) ? value[index] : value);
+  const name = t(UI.name);
+  const home = language.folder ? `home-${language.code}` : 'home';
+  const p = (...texts) => texts.map((text) => `<p>${escape(text)}</p>`).join('');
+  const picture = (id) => {
+    const [width, height, files] = IMG[id];
+    return `<img src="img/${id}-${files[Math.min(1, files.length - 1)]}.webp" width="${width}" height="${height}" alt="${escape(t(CAPTIONS[id]) ?? '')}" loading="lazy">`;
+  };
+  const facts = (project) => [t(project.type), t(project.place), project.year].join(', ');
+  const list = PROJECTS.map((project) => `<p><a href="${address(language, project.id)}">${escape(t(project.name))}</a>, ${escape(t(project.type))}, ${project.year}</p>`).join('');
+  const titled = (title) => `${title}, ${name}`;
+  const role = index ? t(UI.role) : 'architect and interior designer';
+
   return [
     {
-      path: '',
-      title: `${NAME}, architect and interior designer`,
-      description: `Portfolio of ${NAME}, architect and interior designer in Tbilisi, Georgia.`,
-      picture: 'home',
-      text: `<h1>${NAME}</h1><p>${ROLE}, Tbilisi, Georgia</p><ul>${list}</ul>`,
+      id: '',
+      title: `${name}, ${role}`,
+      description: index ? `${name}, ${role}, ${t(UI.city)}.` : template.match(/<meta name="description" content="([^"]*)"/)[1],
+      share: home,
+      text: `<h1>${escape(name)}</h1>${p(`${t(UI.role)}, ${t(UI.city)}`)}${list}`,
     },
     {
-      path: 'projects',
-      title: `Projects, ${NAME}`,
-      description: `Houses, apartments, showrooms and landscapes by ${NAME}, architect and interior designer in Tbilisi.`,
-      picture: 'home',
-      text: `<h1>Projects</h1><ul>${list}</ul>`,
+      id: 'projects',
+      title: titled(t(UI.projects)),
+      description: summary(`${PROJECTS.map((project) => t(project.name)).join(', ')}.`),
+      share: home,
+      text: `<h1>${escape(t(UI.projects))}</h1>${list}`,
     },
-    ...projects.map((p) => ({
-      path: p.id,
-      title: `${p.name}, ${NAME}`,
-      description: summary(`${p.type}, ${p.place}, ${p.year}. ${p.text.join(' ')}`),
-      picture: p.id,
-      text: `<h1>${escape(p.name)}</h1><p>${[p.type, p.place, p.year].map(escape).join(', ')}</p>${p.text.map((t) => `<p>${escape(t)}</p>`).join('')}<p><a href="/projects">All projects</a></p>`,
+    {
+      id: 'about',
+      title: titled(t(UI.about)),
+      description: summary(t(ABOUT.lead)),
+      share: home,
+      text: `<h1>${escape(t(UI.about))}</h1>${p(t(ABOUT.lead), ...t(ABOUT.text))}${ABOUT.lists
+        .map((part) => `<h3>${escape(t(part.head))}</h3>${part.line ? p(part.line.join(', ')) : part.items.map((item) => p(`${t(item.what)}, ${t(item.when)}`, ...(item.text ? [t(item.text)] : []))).join('')}`)
+        .join('')}`,
+    },
+    {
+      id: 'contact',
+      title: titled(t(UI.contact)),
+      description: `${name}, ${role}. ${t(CONTACT.text)}`,
+      share: home,
+      text: `<h1>${escape(t(UI.contact))}</h1>${p(t(CONTACT.text))}<p><a href="mailto:${CONTACT.mail}">${CONTACT.mail}</a></p>`,
+    },
+    ...PROJECTS.map((project) => ({
+      id: project.id,
+      title: titled(t(project.name)),
+      description: summary(`${facts(project)}. ${t(project.text).join(' ')}`),
+      share: project.id,
+      text: `<h1>${escape(t(project.name))}</h1>${p(facts(project), ...t(project.text))}${project.pics.flat().map(picture).join('')}`,
     })),
   ];
 }
 
-/** The page of the site with its own head and its own text without JavaScript. */
-function render(template, page) {
-  const url = `${ORIGIN}/${page.path}`;
-  const picture = `${ORIGIN}/share/${page.picture}.jpg`;
+/** Adds ?v= with a print of the content to every local style, script and font, so browsers can keep them for good. */
+async function stamp(text) {
+  const files = new Set(Array.from(text.matchAll(/(?<=["'(/])(?:css|js|lib|fonts)\/[\w.-]+(?=["')])/g), ([file]) => file));
+  for (const file of files) {
+    const print = createHash('sha256').update(await readFile(join(dist, file))).digest('hex').slice(0, 10);
+    text = text.replaceAll(file, `${file}?v=${print}`);
+  }
+  return text;
+}
+
+/** The page of the site with its own head and, for browsers without JavaScript, its own text. */
+function render(language, page) {
+  const url = ORIGIN + address(language, page.id);
+  const other = LANGUAGES.find((l) => l !== language);
+  const name = UI.name[LANGUAGES.indexOf(language)];
   const head = [
     `<link rel="canonical" href="${url}">`,
+    ...LANGUAGES.map((l) => `<link rel="alternate" hreflang="${l.code}" href="${ORIGIN}${address(l, page.id)}">`),
+    `<link rel="alternate" hreflang="x-default" href="${ORIGIN}${address(LANGUAGES[0], page.id)}">`,
+    ...language.fonts.map((font) => `<link rel="preload" href="fonts/${font}.woff2" as="font" type="font/woff2" crossorigin>`),
     `<link rel="icon" href="/icon.svg" type="image/svg+xml">`,
     `<link rel="apple-touch-icon" href="/apple-touch-icon.png">`,
     `<meta property="og:type" content="website">`,
-    `<meta property="og:site_name" content="${NAME}">`,
+    `<meta property="og:site_name" content="${escape(name)}">`,
+    `<meta property="og:locale" content="${language.locale}">`,
+    `<meta property="og:locale:alternate" content="${other.locale}">`,
     `<meta property="og:title" content="${escape(page.title)}">`,
     `<meta property="og:description" content="${escape(page.description)}">`,
     `<meta property="og:url" content="${url}">`,
-    `<meta property="og:image" content="${picture}">`,
+    `<meta property="og:image" content="${ORIGIN}/share/${page.share}.jpg">`,
     `<meta property="og:image:width" content="1200">`,
     `<meta property="og:image:height" content="630">`,
     `<meta name="twitter:card" content="summary_large_image">`,
   ];
+  if (!page.id) {
+    head.push(`<script type="application/ld+json">${JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'Person',
+      name,
+      alternateName: UI.name[LANGUAGES.indexOf(other)],
+      jobTitle: UI.role[LANGUAGES.indexOf(language)],
+      url,
+      address: { '@type': 'PostalAddress', addressLocality: 'Tbilisi', addressCountry: 'GE' },
+    })}</script>`);
+  }
+  const menu = ['about', 'projects', 'contact'].map((id) => `<a href="${address(language, id)}">${escape(UI[id][LANGUAGES.indexOf(language)])}</a>`).join('');
+  const plain = `<noscript><main class="all"><header><b><a href="${address(language, '')}">${escape(name)}</a></b>${menu}<a href="${address(other, page.id)}" lang="${other.code}">${other.label}</a></header><section>${page.text}</section></main></noscript>`;
+
   const swap = (html, pattern, value) => {
     if (!pattern.test(html)) throw new Error(`site/index.html has no ${pattern}`);
     return html.replace(pattern, () => value);
   };
   let html = template.replace(/<meta name="claude:[^>]*>\n?/g, '');
-  html = swap(html, /<meta charset="utf-8">/, '<meta charset="utf-8">\n<base href="/">');
+  // "plain" is the look for browsers that cannot show the site. The first script takes it away again.
+  html = swap(html, /<html lang="en">/, `<html lang="${language.code}" class="plain">`);
+  html = swap(html, /<meta charset="utf-8">/, `<meta charset="utf-8">\n<script>document.documentElement.classList.remove('plain')</script>\n<base href="/">`);
   html = swap(html, /<title>.*?<\/title>/s, `<title>${escape(page.title)}</title>`);
   html = swap(html, /<meta name="description"[^>]*>/, `<meta name="description" content="${escape(page.description)}">`);
-  html = swap(html, /<noscript>.*?<\/noscript>/s, `<noscript>${page.text}</noscript>`);
+  html = swap(html, /<body>/, `<body>\n${plain}`);
   return swap(html, /<\/head>/, `${head.join('\n')}\n</head>`);
 }
 
@@ -89,17 +163,22 @@ await rm(dist, { recursive: true, force: true });
 await cp(site, dist, { recursive: true });
 await cp(join(root, 'hosting/files'), dist, { recursive: true });
 
-const template = await readFile(join(site, 'index.html'), 'utf8');
-const projects = vm.runInNewContext(`${await readFile(join(site, 'js/projects.js'), 'utf8')};PROJECTS`);
-const all = pages(projects);
-for (const page of all) {
-  if (!existsSync(join(dist, `share/${page.picture}.jpg`))) throw new Error(`hosting/files/share/${page.picture}.jpg is missing`);
-  const file = join(dist, `${page.path || 'index'}.html`);
-  await mkdir(dirname(file), { recursive: true });
-  await writeFile(file, render(template, page));
+for (const file of (await readdir(join(dist, 'css'))).map((name) => join(dist, 'css', name)).concat(join(dist, '404.html'))) {
+  await writeFile(file, await stamp(await readFile(file, 'utf8')));
 }
 
-const urls = all.map((page) => `  <url><loc>${ORIGIN}/${page.path}</loc></url>`).join('\n');
-await writeFile(join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
+const urls = [];
+for (const language of LANGUAGES) {
+  for (const page of pages(language)) {
+    if (!existsSync(join(dist, `share/${page.share}.jpg`))) throw new Error(`hosting/files/share/${page.share}.jpg is missing`);
+    const file = join(dist, language.folder, `${page.id || 'index'}.html`);
+    await mkdir(dirname(file), { recursive: true });
+    await writeFile(file, await stamp(render(language, page)));
+    const versions = LANGUAGES.map((l) => `<xhtml:link rel="alternate" hreflang="${l.code}" href="${ORIGIN}${address(l, page.id)}"/>`).join('');
+    urls.push(`  <url><loc>${ORIGIN}${address(language, page.id)}</loc>${versions}</url>`);
+  }
+}
+
+await writeFile(join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>\n`);
 await writeFile(join(dist, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${ORIGIN}/sitemap.xml\n`);
-console.log(`dist/ is ready: ${all.length} pages`);
+console.log(`dist/ is ready: ${urls.length} pages`);
