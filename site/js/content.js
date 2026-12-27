@@ -8,16 +8,17 @@ const UI={
  open:['Open','ნახვა'],drag:['Drag','ატრიალეთ'],next:['Next picture','შემდეგი სურათი'],enter:['See the projects','პროექტების ნახვა'],
  more:['About this project','პროექტის შესახებ'],less:['Back to the picture','სურათის ნახვა'],
  type:['Type','ტიპი'],place:['Location','მდებარეობა'],year:['Year','წელი'],area:['Area','ფართობი'],scope:['Scope','სამუშაო'],
- copy:['Copy address','მისამართის კოპირება'],copied:['Copied','დაკოპირდა'],picture:['Picture','სურათი']
+ copy:['Copy address','მისამართის კოპირება'],copied:['Copied','დაკოპირდა'],picture:['Picture','სურათი'],
+ film:['Film','ვიდეო'],before:['Before and after','მანამდე და შემდეგ'],play:['Play','დაკვრა'],pause:['Pause','პაუზა'],sound:['Sound on','ხმის ჩართვა'],mute:['Sound off','ხმის გამორთვა'],reel:['Place in the film','ადგილი ვიდეოში']
 };
 
-// The projects in the order of the ring. pics: the first one is the cover; two or three names together stand side by side; names that begin with "draw-" are drawings.
+// The projects in the order of the ring. pics: the first one is the cover; two or three names together stand side by side; names that begin with "draw-" are drawings, with "film-" films.
 // pos: the point of the cover that stays in view, first in the ring (x, y), then on the full screen (x, y).
 const PROJECTS=[
  {id:"zandukeli",name:["Zandukeli House","სახლი ზანდუკელზე"],type:["Private house","კერძო სახლი"],place:["Zandukeli Street 18, Tbilisi","ზანდუკელის ქუჩა 18, თბილისი"],year:"2026",
   text:[["The master bedroom, wardrobe and bathroom of a private house, joined by one palette of dark wood, champagne metal and terracotta leather.","Wooden panels with a bold form sit behind the bed and make the sleeping area warm and intimate. A sliding Rimadesio door makes a soft transition to the wardrobe, where dark brown glass keeps the storage private and a Masiero chandelier floats above the island. In the bathroom, travertine meets natural wood."],
         ["კერძო სახლის მთავარი საძინებელი, გარდერობი და სააბაზანო, რომლებსაც ერთი პალიტრა აერთიანებს: მუქი ხე, შამპანურისფერი ლითონი და ტერაკოტისფერი ტყავი.","საწოლის უკან გამომსახველი ფორმის ხის პანელები საძინებელს სითბოსა და სიმყუდროვეს მატებს. Rimadesio-ს კარი რბილად აკავშირებს საძინებელსა და გარდერობს, სადაც მუქი ყავისფერი მინა სათავსებს ფარავს, კუნძულის თავზე კი Masiero-ს ჭაღია. სააბაზანოში ტრავერტინი ბუნებრივ ხეს ერწყმის."]],
-  pos:[0.8,0.5,1,0.5],pics:["zandukeli-wardrobe","zandukeli-bed",["zandukeli-dressing","zandukeli-island"],["zandukeli-basin","zandukeli-bath","zandukeli-shower"]]},
+  pos:[0.8,0.5,1,0.5],pics:["zandukeli-wardrobe","film-zandukeli","zandukeli-bed",["zandukeli-dressing","zandukeli-island"],["zandukeli-basin","zandukeli-bath","zandukeli-shower"]]},
  {id:"lisi",name:["Modern City Lisi","მოდერნ სითი ლისი"],type:["Residential apartment","საცხოვრებელი ბინა"],place:["Tbilisi","თბილისი"],year:"2025",
   text:[["A neutral colour palette is complemented by muted green and terracotta accents. Soft furnishings, warm lighting and mirrors create a welcoming and visually spacious environment."],
         ["ნეიტრალურ პალიტრას მშვიდი მწვანე და ტერაკოტისფერი აქცენტები ავსებს. რბილი ავეჯი, თბილი განათება და სარკეები სტუმართმოყვარე და ვიზუალურად ვრცელ გარემოს ქმნის."]],
@@ -103,6 +104,7 @@ const CAPTIONS={
  "portrait-sofa":["Tika Chokoshvili on a sofa in a showroom","თიკა ჩოკოშვილი დივანზე, შოურუმში"],
  "portrait-red":["Tika Chokoshvili in front of a red wall","თიკა ჩოკოშვილი წითელი კედლის წინ"],
  "zandukeli-wardrobe":["Wardrobe with the island and the Masiero chandelier","გარდერობი კუნძულითა და Masiero-ს ჭაღით"],
+ "film-zandukeli":["Film of the wardrobe: the old room, the design, the work and the finished room","ვიდეო გარდერობზე: ძველი ოთახი, დიზაინი, სამუშაოები და დასრულებული ოთახი"],
  "zandukeli-bed":["Master bedroom, wooden panels behind the bed","მთავარი საძინებელი, საწოლის უკან ხის პანელები"],
  "zandukeli-dressing":["The Rimadesio door between bedroom and wardrobe","Rimadesio-ს კარი საძინებელსა და გარდერობს შორის"],
  "zandukeli-island":["Wardrobe island","გარდერობის კუნძული"],

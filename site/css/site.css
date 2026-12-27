@@ -94,12 +94,34 @@ html[lang=ka] .lang{--of:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org
 .project .tools button::after{content:'';position:absolute;left:0;right:0;bottom:1px;height:1px;background:currentColor;opacity:.45;transition:opacity .3s}
 .project .tools button:hover::after{opacity:1}
 .project .tools button:active,.menu a:active{opacity:.6}
+.project .tools .see{transition:opacity .5s,visibility .5s}
+.project .tools .see:not(.on){opacity:0;visibility:hidden}
+
+/* a film: what one can do with it stands in one line at its top */
+.reel{position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none}
+.film{position:absolute;z-index:2;top:var(--top);display:flex;align-items:center;gap:clamp(12px,1vw,18px);height:calc(clamp(16px,1vw,20px)*1.25*var(--k) + 4px);font-size:var(--small);line-height:1.25;opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s,top .6s cubic-bezier(.2,.8,.2,1)}
+.film.on{opacity:1;visibility:inherit}
+.film::before{content:'';position:fixed;z-index:-1;left:0;right:0;top:0;height:170px;background:linear-gradient(rgba(11,10,9,.36),transparent);pointer-events:none}      /* the ceilings in a film can be white */
+.film button{position:relative;white-space:nowrap}
+.film button::before{content:'';position:absolute;inset:-18px -10px}
+.film button:hover{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
+.time{--p:0;flex:1;min-width:20px;height:44px;margin:0;-webkit-appearance:none;appearance:none;background:none;cursor:pointer;pointer-events:auto}
+.time::-webkit-slider-runnable-track{height:1px;background:linear-gradient(var(--paper),var(--paper)) 0/calc(var(--p)*100%) 100% no-repeat rgba(241,239,235,.36)}
+.time::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:1px;height:11px;margin-top:-5px;background:var(--paper);border-radius:0;transition:height .3s,margin .3s}
+.time:hover::-webkit-slider-thumb,.time:active::-webkit-slider-thumb{height:17px;margin-top:-8px}
+.time::-moz-range-track{height:1px;background:linear-gradient(var(--paper),var(--paper)) 0/calc(var(--p)*100%) 100% no-repeat rgba(241,239,235,.36)}
+.time::-moz-range-thumb{width:1px;height:11px;border:0;border-radius:0;background:var(--paper)}
+.film.wait .time{animation:late 1.6s ease-in-out infinite}
+@keyframes late{50%{opacity:.3}}
 .words{--fade:linear-gradient(transparent calc(var(--top) + 28px),#000 calc(var(--top) + 48px),#000 calc(100% - var(--low) - 60px),transparent calc(100% - var(--low) - 38px));position:absolute;right:var(--m);top:0;bottom:0;width:min(33vw,620px);display:flex;flex-direction:column;visibility:hidden;overflow:auto;padding:max(calc(var(--vh)*13),calc(var(--top) + 48px)) 0 max(calc(var(--vh)*15),calc(var(--low) + 66px));-webkit-mask-image:var(--fade);mask-image:var(--fade);font-size:calc(clamp(17px,1.12vw,22px)*var(--k));line-height:1.5;scrollbar-width:none;pointer-events:none}
 [aria-hidden=false].words{pointer-events:auto}
 .words>div{margin:auto 0;display:grid;gap:1.1em}
 .words dl{display:grid;grid-template-columns:6.4em 1fr;gap:.35em 1em;margin-top:.6em;font-size:.9em}
 .words dt{color:rgba(241,239,235,.62)}
 html[lang=ka] .words dl{grid-template-columns:7.6em 1fr}
+.words dd button{position:relative;border-bottom:1px solid rgba(241,239,235,.45);transition:border-color .3s}
+.words dd button::before{content:'';position:absolute;inset:-9px -12px}
+.words dd button:hover{border-color:var(--paper)}
 
 /* the round button of a touch screen: one piece for each picture */
 .step{position:absolute;z-index:2;display:none;visibility:hidden;right:calc(var(--m) - 6px);top:50%;width:64px;height:64px;margin-top:-32px}
@@ -159,6 +181,10 @@ body.aim,body.aim #world{cursor:none}
   .project .meta{margin-top:8px}
   .project .tools{--gap:24px;left:var(--m);right:auto;font-size:calc(16px*var(--k))}
   .step{top:auto;margin:0;bottom:calc(var(--low) - 6px)}
+  .project .tools .see{display:none}
+  .project .head{transition:opacity .7s}
+  .project.reeling .head{opacity:0}                                   /* here the film fills the screen: the name steps aside for it */
+  .film::before{height:230px;background:linear-gradient(rgba(11,10,9,.7),rgba(11,10,9,.5) 46%,transparent)}
   .words{left:var(--m);right:var(--m);width:auto;top:140px;bottom:calc(var(--low) + 58px);padding:18px 0 24px;font-size:calc(clamp(17px,2.5vw,22px)*var(--k));--fade:linear-gradient(transparent,#000 18px,#000 88%,transparent)}
   .words>div{margin:0}
 }
@@ -184,6 +210,9 @@ body.aim,body.aim #world{cursor:none}
   .mid h2{font-size:21px}
 }
 @media(max-width:700px){.menu{display:none}.more{display:block}}
+/* the film fills the width or nearly so: its line stands under the name and the menu */
+@media(max-aspect-ratio:145/100){.film{top:calc(var(--top) + 46px)}}
+@media(max-height:480px) and (min-aspect-ratio:1/1){.film{top:calc(var(--top) + 34px)}}
 /* an upright screen has its round button down there, so the flag stands beside the menu */
 @media(max-width:760px) and (min-height:481px),(max-aspect-ratio:95/100){
   .lang{right:var(--m);top:var(--top);bottom:auto;height:calc(clamp(16px,1vw,20px)*1.25*var(--k) + 4px)}
@@ -204,4 +233,5 @@ body.aim,body.aim #world{cursor:none}
 .plain .all h3{margin:1.6em 0 .4em;font-weight:400;color:var(--soft)}
 .plain .all p{max-width:40em;margin-top:.8em}
 .plain .all img{display:block;max-width:100%;max-height:calc(var(--vh)*92);height:auto;margin-top:22px}
+.plain .all video{display:block;max-width:100%;height:calc(var(--vh)*92);margin-top:22px}
 .plain .all a{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}

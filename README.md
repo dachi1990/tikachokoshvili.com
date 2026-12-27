@@ -10,7 +10,8 @@ It is a plain website: HTML, CSS and JavaScript files. A small script adds what 
 | --- | --- |
 | `site/` | The website itself: page, styles, scripts, pictures and fonts. It runs on its own, without the other folders. |
 | `site/js/content.js` | All words on the site as `[English, Georgian]`: the projects and the order of their pictures, About, Contact, buttons and picture descriptions. |
-| `site/js/sizes.js` | The size of every picture and the widths it exists in. |
+| `site/js/sizes.js` | The size of every picture and the widths it exists in, and the files of every film. |
+| `site/film/` | The films, each in three formats. A browser takes the first one it can play. |
 | `hosting/build.mjs` | Writes `dist/`, the folder that goes online. It makes one HTML file for each address in both languages, with its own title, description, share picture and text for search engines, and it writes the site map. |
 | `hosting/files/` | The "page does not exist" page, the icon of the browser tab and the share pictures. |
 | `vercel.json` | Hosting settings: the script to run, clean addresses, security headers and how long browsers keep files. |
@@ -22,7 +23,8 @@ It is a plain website: HTML, CSS and JavaScript files. A small script adds what 
 ## Adding or changing a project
 
 1. Change `site/js/content.js`, put the pictures in `site/img/` and their sizes in `site/js/sizes.js`. Changed files can keep their names: the script gives them a new address, so nobody sees an old version.
-2. Add its share picture as `hosting/files/share/<id>.jpg`, 1200 × 630 pixels. This is the picture people see when someone sends the link. The build stops with a message if one is missing.
+2. A film is a picture whose name begins with `film-`. Its files go in `site/film/`, its first moment goes in `site/img/` as a picture, and both are listed in `site/js/sizes.js`.
+3. Add its share picture as `hosting/files/share/<id>.jpg`, 1200 × 630 pixels. This is the picture people see when someone sends the link. The build stops with a message if one is missing.
 
 ## How a change goes online
 
