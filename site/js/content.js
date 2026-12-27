@@ -72,7 +72,7 @@ const ABOUT={
         'Beyond my everyday practice, I keep learning, observing and staying connected to the design world. Over the past three years I have attended Milan Design Week (2024 to 2026), showroom presentations, international product trainings, architectural forums, masterclasses and professional panels.'],
        ['მიყვარს იმის კვლევა, როგორ უკავშირდება ერთმანეთს სხვადასხვა დისციპლინა და როგორ ცვლის გააზრებული დიზაინი სივრცის აღქმას. პროექტების მართვის, ტექნიკური მუშაობისა და დამკვეთებთან ურთიერთობის გამოცდილებამ მასწავლა, ყველა პროექტს შემოქმედებითადაც მივუდგე და პასუხისმგებლობითაც.',
         'დამკვეთებთან მუშაობა ჩემი გამოცდილების განსაკუთრებით ღირებული ნაწილია. მან კომუნიკაციის უნარი გამიძლიერა, თავდაჯერება შემმატა და მასწავლა, პასუხისმგებლობა ავიღო პროცესის ყოველ გადაწყვეტილებასა და დეტალზე.',
-        'ყოველდღიური საქმიანობის მიღმა მუდმივად ვსწავლობ, ვაკვირდები და დიზაინის სამყაროსთან კავშირს ვინარჩუნებ. ბოლო სამი წლის განმავლობაში დავესწარი მილანის დიზაინის კვირეულს (2024-2026), შოურუმების პრეზენტაციებს, საერთაშორისო ტრენინგებს, არქიტექტურულ ფორუმებსა და მასტერკლასებს.']],
+        'ყოველდღიური საქმიანობის მიღმა მუდმივად ვსწავლობ, ვაკვირდები და დიზაინის სამყაროსთან კავშირს ვინარჩუნებ. ბოლო სამი წლის განმავლობაში დავესწარი მილანის დიზაინის კვირეულს (2024–2026), შოურუმების პრეზენტაციებს, საერთაშორისო ტრენინგებს, არქიტექტურულ ფორუმებსა და მასტერკლასებს.']],
  // heading, then the entries: what, when or where, and a longer text if there is one
  lists:[
   {head:['Experience','გამოცდილება'],items:[
@@ -82,9 +82,9 @@ const ABOUT={
     {what:['Team Leader, Operations, Concentrix','გუნდის ხელმძღვანელი, Concentrix'],when:['September 2021 to September 2022','2021 წლის სექტემბრიდან 2022 წლის სექტემბრამდე']},
     {what:['Customer Service Representative, Majorel','მომხმარებელთა მომსახურება, Majorel'],when:['April 2019 to August 2020','2019 წლის აპრილიდან 2020 წლის აგვისტომდე']}]},
   {head:['Education','განათლება'],items:[
-    {what:['Bachelor’s degree, Georgian Technical University','ბაკალავრის ხარისხი, საქართველოს ტექნიკური უნივერსიტეტი'],when:['Faculty of Architecture, Urbanism and Interior Design, 2018 to 2024','არქიტექტურის, ურბანისტიკისა და დიზაინის ფაკულტეტი, 2018-2024']}]},
+    {what:['Bachelor’s degree, Georgian Technical University','ბაკალავრის ხარისხი, საქართველოს ტექნიკური უნივერსიტეტი'],when:['Faculty of Architecture, Urbanism and Interior Design, 2018 to 2024','არქიტექტურის, ურბანისტიკისა და დიზაინის ფაკულტეტი, 2018–2024']}]},
   {head:['Events and training','ღონისძიებები და ტრენინგები'],items:[
-    {what:['Milan Design Week','მილანის დიზაინის კვირეული'],when:['2024 to 2026','2024-2026']},
+    {what:['Milan Design Week','მილანის დიზაინის კვირეული'],when:['2024 to 2026','2024–2026']},
     {what:['Zak World of Façades','Zak World of Façades'],when:['2025','2025']},
     {what:['Häcker training','Häcker-ის ტრენინგი'],when:['Rödinghausen, Germany','რედინგჰაუზენი, გერმანია']}]},
   {head:['Languages','ენები'],items:[

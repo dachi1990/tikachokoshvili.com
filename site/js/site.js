@@ -1,7 +1,8 @@
 /* The page around it: where one is, how one gets from there to there, the words, the pointer and the hands. */
-const home=$('#home'),canvas=$('#world'),ui=$('#ui'),brand=$('.brand'),menu=$('.menu'),more=$('.more'),fold=$('.fold'),mid=$('.mid'),names=$('.names'),box=$('.project'),words=$('.words'),about=$('.about'),cursor=$('.cursor'),step=$('.step'),said=$('.now');
+const home=$('#home'),canvas=$('#world'),ui=$('#ui'),brand=$('.brand'),menu=$('.menu'),flag=$('.lang'),more=$('.more'),fold=$('.fold'),mid=$('.mid'),names=$('.names'),box=$('.project'),words=$('.words'),about=$('.about'),cursor=$('.cursor'),step=$('.step'),said=$('.now');
 const tall=()=>W/H<.95,small=()=>tall()||(W<=760&&H>480);
 const byId=id=>PROJECTS.findIndex(p=>p.id===id);
+flag.innerHTML=[...Array(23).keys()].map(i=>`<i style="--i:${i}"></i>`).join('');
 
 /* ---- addresses: real ones on the site itself, # where only one page can be served. Georgian lives under ka/ ---- */
 const REAL=/(^|\.)(tikachokoshvili\.com|vercel\.app)$/.test(location.hostname);
@@ -58,11 +59,17 @@ const Site={at:'',state:null,s:0,n:0,line:null,clock:0,t0:0,busy:false,queue:nul
   go(to,opt={}){
     const k=kind(to);if(k==='home')to='';
     if(fold.on)foldOut(false);
-    if(this.busy){this.queue=[to,opt];return}
+    if(this.busy){this.queue=[to,opt];this.wants=0;if(this.skip)this.skip();this.hurry();return}      // no click is lost: what still moves hurries up, then it is their turn
     if(to===this.at&&this.state)return;
-    this.busy=true;document.body.classList.add('busy');
+    this.busy=true;this.wants=0;this.asked=false;gsap.globalTimeline.timeScale(1);
     if(!opt.back)this.address(to);
-    this.move(this.state,k,to,opt).catch(e=>console.error(e)).then(()=>{this.busy=false;document.body.classList.remove('busy');if(this.queue){const q=this.queue;this.queue=null;this.go(...q)}});
+    this.move(this.state,k,to,opt).catch(e=>console.error(e)).then(()=>this.done());
+  },
+  wants:0,
+  hurry(){if(!calm)gsap.globalTimeline.timeScale(3)},
+  done(){                                                             // a movement has ended: is there something somebody has asked for meanwhile?
+    this.busy=false;gsap.globalTimeline.timeScale(1);const q=this.queue,d=Math.sign(this.wants),t=this.asked;this.queue=null;this.asked=false;
+    if(q)this.go(...q);else if(this.state==='project'){if(t)this.words(true);else if(d){this.wants-=d;this.step(d)}}
   },
   address(to,swap){const u=link(to);try{if((REAL?location.pathname:location.hash)!==u)history[swap?'replaceState':'pushState'](null,'',u)}catch(e){if(!REAL)location.hash=u}},
   headline(){const k=kind(this.at),n=byId(this.at);document.title=k==='home'?tr(UI.name)+', '+(LANG?tr(UI.role):'architect and interior designer'):(k==='project'?tr(PROJECTS[n].name):tr(UI[k==='ring'?'projects':k]))+', '+tr(UI.name);
@@ -72,14 +79,14 @@ const Site={at:'',state:null,s:0,n:0,line:null,clock:0,t0:0,busy:false,queue:nul
     const cover=next==='project'&&this.worldly?this.cover(n):null;
     if(!this.worldly)cursor.classList.add('wait');await this.world();cursor.classList.remove('wait');if(drawn(next))await this.lined;
     // the words of the old page go
-    this.words(false);if(from==='project'){this.title(null);if(World.st.info)World.info(false)}if(from==='ring')this.label(null);if(from==='about')this.leaf(false);stepper(null);
+    this.words(false);if(from==='project'){this.title(null);if(World.st.info&&next!=='ring')World.info(false)}if(from==='ring')this.label(null);if(from==='about')this.leaf(false);stepper(null);
     // a page that is a drawing hands its picture over to the wall
     if(drawn(from))this.leave(from);
     this.state='on the way';let pic=null;const soon=(s,f)=>gsap.delayedCall(calm?0:s,f);
     if(next==='home')pic=this.shot();else if(next==='about')pic=await this.face(0);else if(next==='project')pic=cover||this.cover(n);
     if(next==='project'){this.n=n;this.s=0}
     if(next==='ring'){
-      if(from==='project'){soon(1.2,()=>this.state='ring');await World.shut(old,this.s!==0)}
+      if(from==='project'){if(World.st.info>.02)await World.info(false,.5);soon(1.2,()=>this.state='ring');await World.shut(old,this.s!==0)}
       else if(from){soon(2.45,()=>this.state='ring');await World.rollIn()}
       else{soon(.8,()=>this.state='ring');await World.blow(true)}
     }else if(from==='ring'){
@@ -92,11 +99,12 @@ const Site={at:'',state:null,s:0,n:0,line:null,clock:0,t0:0,busy:false,queue:nul
   },
   beside(d){const p=PROJECTS[this.n],s=this.s+d;return s<0||s>=p.pics.length?this.cover((this.n+d+PROJECTS.length)%PROJECTS.length):this.picture(this.n,s)},
   async step(d){                                                      // the next picture or the one before; after the last one the next project
-    if(this.busy||this.state!=='project')return;const p=PROJECTS[this.n],s=this.s+d;
+    if(this.busy&&this.state==='project'&&!this.queue&&this.clock-this.began>.35){this.wants=clamp(this.wants+d,-2,2);this.hurry()}
+    if(this.busy||this.state!=='project')return;const p=PROJECTS[this.n],s=this.s+d;this.began=this.clock;
     if(s>=p.pics.length||s<0){this.go(PROJECTS[(this.n+d+PROJECTS.length)%PROJECTS.length].id,{dir:d});return}
-    this.busy=true;cursor.classList.add('wait');let pic;try{pic=await this.picture(this.n,s)}catch(e){World.back();this.busy=false;return}finally{cursor.classList.remove('wait')}
-    this.s=s;mark();this.tell();await World.turn(pic,d);this.busy=false;this.warm(this.n,s+1);
-    if(this.queue){const q=this.queue;this.queue=null;this.go(...q)}
+    this.busy=true;cursor.classList.add('wait');let pic;try{pic=await Promise.race([this.picture(this.n,s),new Promise(r=>this.skip=r)])}catch(e){}finally{cursor.classList.remove('wait');this.skip=null}
+    if(!pic){World.back();this.done();return}                          // it did not arrive, or somebody wants to go elsewhere
+    this.s=s;mark();this.tell();await World.turn(pic,d);this.warm(this.n,s+1);this.done();
   },
 
   /* ---- the drawing: it stops when one leaves and is finished when one comes back ---- */
@@ -126,7 +134,7 @@ const Site={at:'',state:null,s:0,n:0,line:null,clock:0,t0:0,busy:false,queue:nul
   title(n){
     clearTimeout(this.tt);if(n===null){this.lines(box,false);gsap.to('.tools',{opacity:0,duration:.3});this.tt=setTimeout(()=>box.style.visibility='hidden',450);return}
     const p=PROJECTS[n];$('h1',box).innerHTML=up(tr(p.name));$('.meta',box).innerHTML=up([tr(p.type),tr(p.place),p.year].join(', '));box.style.visibility='visible';this.lines(box,true);gsap.fromTo('.tools',{opacity:0},{opacity:1,duration:.8,delay:.35});stepper('project');
-    words.innerHTML=`<div>${tr(p.text).map(t=>`<p>${t}</p>`).join('')}<dl>${['type','place','year','area','scope'].filter(k=>p[k]).map(k=>`<dt>${tr(UI[k])}</dt><dd>${tr(p[k])}</dd>`).join('')}</dl></div>`;this.tell();
+    words.innerHTML=`<div>${tr(p.text).map(t=>`<p>${nb(t)}</p>`).join('')}<dl>${['type','place','year','area','scope'].filter(k=>p[k]).map(k=>`<dt>${tr(UI[k])}</dt><dd>${tr(p[k])}</dd>`).join('')}</dl></div>`;this.tell();
   },
   tell(){const p=PROJECTS[this.n],a=[].concat(p.pics[this.s]);said.textContent=`${tr(UI.picture)} ${this.s+1}/${p.pics.length}. ${a.map(i=>tr(CAPTIONS[i])).join('. ')}`},
   words(on){
@@ -137,7 +145,7 @@ const Site={at:'',state:null,s:0,n:0,line:null,clock:0,t0:0,busy:false,queue:nul
 
   lift(on,slow=true){                                                 // on a small screen the name of the project goes up and stands over its text
     const h=$('.head',box),top=Math.round(Math.max(76,H*.1));let y=0;
-    if(small()){words.style.top=top+h.offsetHeight+Math.round(H*.03)+'px';if(on)y=top-h.offsetTop}else words.style.top='';
+    if(small()){words.style.top=top+h.offsetHeight+Math.round(H*.03)-18+'px';if(on)y=top-h.offsetTop}else words.style.top='';
     if(slow)gsap.to(h,{y,duration:calm?.01:1.05,ease:'slab',overwrite:true});else gsap.set(h,{y,delay:on?0:.45,overwrite:true});
   },
 
@@ -177,14 +185,15 @@ const Site={at:'',state:null,s:0,n:0,line:null,clock:0,t0:0,busy:false,queue:nul
     pointer(dt);
   }
 };
-const up=t=>`<span class="up"><span>${t}</span></span>`;
+const up=t=>`<span class="up"><span>${t}</span></span>`,nb=t=>t.replace(/\d{4}[-–]\d{4}|[\w\u00c0-\u024f]+-[\u10d0-\u10ff]+/g,'<span class="nb">$&</span>');      // nb: 2018–2024 or Häcker-ის stay on one line
 
 /* ---- the texts that are always there ---- */
 const LINKS=()=>['about','projects','contact'].map(k=>`<a data-go="${k}" href="${link(k)}">${tr(UI[k])}</a>`).join('');
 function dress(){
   document.documentElement.lang=LANG?'ka':'en';
   brand.innerHTML=`<svg viewBox="0 -790 ${LETTERS[LANG].w} 1010" role="img" aria-label="${tr(UI.name)}">${LETTERS[LANG].p.map(d=>`<path d="${d}"/>`).join('')}</svg>`;brand.href=link('');
-  menu.setAttribute('aria-label',tr(UI.main));menu.innerHTML=LINKS()+`<button type="button" class="lang" data-lang="${1-LANG}" lang="${LANG?'en':'ka'}" aria-label="${LANG?'English':'ქართული'}">${LANG?'Eng':'ქარ'}</button>`;
+  menu.setAttribute('aria-label',tr(UI.main));menu.innerHTML=LINKS();
+  flag.dataset.lang=1-LANG;flag.lang=LANG?'en':'ka';flag.title=LANG?'English':'ქართული';flag.setAttribute('aria-label',flag.title);
   more.textContent=tr(fold.on?UI.close:UI.menu);
   $('nav',fold).innerHTML=LINKS().replace(/<a ([^>]*)>([^<]*)<\/a>/g,(m,a,t)=>`<a ${a}>${up(t)}</a>`);
   $('.foot',fold).innerHTML=`<p><button type="button" data-lang="0" lang="en"${LANG?'':' aria-current="true"'}>English</button><button type="button" data-lang="1" lang="ka"${LANG?' aria-current="true"':''}>ქართული</button></p><a href="mailto:${CONTACT.mail}">${CONTACT.mail}</a>`;
@@ -195,8 +204,8 @@ function dress(){
 }
 function aboutText(){
   about.innerHTML=`<h1 class="sr">${tr(UI.about)}</h1><p class="lead">${tr(ABOUT.lead)}</p>
-  <section class="row"><i></i><div class="say">${tr(ABOUT.text).map(t=>`<p>${t}</p>`).join('')}</div></section>
-  ${ABOUT.lists.map(l=>`<section class="row"><h2>${tr(l.head)}</h2>${l.line?`<p class="line">${l.line.join(', ')}</p>`:`<ul>${l.items.map(i=>`<li><b>${tr(i.what)}</b><span>${tr(i.when)}</span>${i.text?`<p>${tr(i.text)}</p>`:''}</li>`).join('')}</ul>`}</section>`).join('')}
+  <section class="row"><i></i><div class="say">${tr(ABOUT.text).map(t=>`<p>${nb(t)}</p>`).join('')}</div></section>
+  ${ABOUT.lists.map(l=>`<section class="row"><h2>${tr(l.head)}</h2>${l.line?`<p class="line">${l.line.join(', ')}</p>`:`<ul>${l.items.map(i=>`<li><b>${nb(tr(i.what))}</b><span>${nb(tr(i.when))}</span>${i.text?`<p>${nb(tr(i.text))}</p>`:''}</li>`).join('')}</ul>`}</section>`).join('')}
   <section class="end"><p>${tr(CONTACT.text)}</p><a data-go="contact" href="${link('contact')}">${tr(UI.contact)}</a></section>`;
   // the first sentence comes up line by line
   const lead=$('.lead',about),w=tr(ABOUT.lead).split(' ');lead.innerHTML=w.map(x=>`<s>${x}</s>`).join(' ');const L=[];let y=null;
@@ -239,11 +248,11 @@ function pointer(dt){
 let grab=null,wheel=0,wheelAt=0,lock=0;
 const onRing=()=>Site.state==='ring';
 canvas.addEventListener('pointerdown',e=>{
-  if(e.button||grab)return;grab={id:e.pointerId,x:e.clientX,y:e.clientY,s:World.st.spin,at:performance.now(),l:0,lt:performance.now(),v:0,far:0,way:'',dir:0,pic:null,q:0};
+  if(e.button||(grab&&grab.id!==e.pointerId))return;grab={id:e.pointerId,x:e.clientX,y:e.clientY,s:World.st.spin,at:performance.now(),l:0,lt:performance.now(),v:0,far:0,way:'',dir:0,pic:null,q:0};
   if(onRing()){gsap.killTweensOf(World.st,'spin');World.st.aim=0;World.st.held=1;if(e.pointerType!=='mouse'){World.st.over=World.hit(e.clientX,e.clientY);Site.warm(World.st.over,0)}}try{canvas.setPointerCapture(e.pointerId)}catch(_){}
 });
 canvas.addEventListener('pointermove',e=>{
-  if(grab&&e.pointerId!==grab.id)return;const g=grab;
+  if(grab&&e.pointerId!==grab.id)return;if(grab&&e.pointerType==='mouse'&&!(e.buttons&1)){drop(e);return}const g=grab;
   if(onRing()&&!(g&&g.far>6)){World.st.over=World.hit(e.clientX,e.clientY);if(e.pointerType==='mouse')Site.warm(World.st.over,0)}
   if(!g)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;g.far=Math.max(g.far,Math.hypot(dx,dy));if(g.far<7)return;if(!g.way)g.way=Math.abs(dx)>=Math.abs(dy)?'x':'y';
   const now=performance.now(),l=g.way==='x'?dx:dy;g.v=lerp(g.v,(l-g.l)/Math.max(4,now-g.lt)*1000,.35);g.l=l;g.lt=now;
@@ -271,7 +280,7 @@ addEventListener('wheel',e=>{
   if(onRing()){World.st.aim=0;World.st.vel=clamp(World.st.vel-d*.0042,-4.2,4.2);return}
   if(Site.state!=='project'&&Site.state!=='home')return;if(words.contains(e.target)&&words.scrollHeight>words.clientHeight+2)return;
   if(now-wheelAt>160)wheel=0;wheelAt=now;if(now<lock)return;wheel+=d;
-  if(Math.abs(wheel)>50){if(Site.state==='home'){if(wheel>0)Site.go('projects')}else Site.step(wheel>0?1:-1);wheel=0;lock=now+1050}
+  if(Math.abs(wheel)>50){if(Site.state==='home'){if(wheel>0)Site.go('projects')}else if(!Site.busy)Site.step(wheel>0?1:-1);wheel=0;lock=now+1050}
 },{passive:true});
 addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key,s=Site.state,d=k==='ArrowRight'||k==='ArrowDown'?1:k==='ArrowLeft'||k==='ArrowUp'?-1:0,free=document.activeElement===document.body;
@@ -279,14 +288,15 @@ addEventListener('keydown',e=>{
   if(fold.on)return;
   if(s==='home'&&d>0)Site.go('projects');
   else if(s==='ring'){if(d){e.preventDefault();World.st.over=-1;World.face((World.front()+d+PROJECTS.length)%PROJECTS.length)}else if(k==='Enter'&&free)Site.go(PROJECTS[World.front()].id)}
-  else if(s==='project'&&d&&!(Site.told&&small())){e.preventDefault();Site.step(d)}
+  else if(s==='project'&&d&&!(Site.told&&small())){e.preventDefault();if(!e.repeat||!Site.busy)Site.step(d)}
 });
+document.addEventListener('dragstart',e=>e.preventDefault());               // a link that is pressed while the hand still moves is a click, not a drag
 document.addEventListener('click',e=>{
   const l=e.target.closest('[data-lang]');if(l){Site.speak(+l.dataset.lang);if(fold.on)foldOut(false);return}
   const c=e.target.closest('.copy');if(c){const ok=()=>{c.textContent=tr(UI.copied);setTimeout(()=>{c.textContent=tr(UI.copy)},1800)};(navigator.clipboard?navigator.clipboard.writeText(CONTACT.mail):Promise.reject()).then(ok,()=>{const t=document.createElement('textarea');t.value=CONTACT.mail;document.body.append(t);t.select();try{document.execCommand('copy')&&ok()}catch(_){}t.remove()});return}
   const a=e.target.closest('[data-go]');if(!a||e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();if(a.dataset.go===Site.at&&fold.on)foldOut(false);Site.go(a.dataset.go);
 });
-$('.shut',box).addEventListener('click',()=>Site.go('projects'));$('.tell',box).addEventListener('click',()=>Site.words(!Site.told));step.addEventListener('click',()=>{if(step.mode==='home')Site.go('projects');else Site.step(1)});
+$('.shut',box).addEventListener('click',()=>Site.go('projects'));$('.tell',box).addEventListener('click',()=>{if(Site.state==='project')Site.words(!Site.told);else if(Site.busy){Site.asked=true;Site.hurry()}});step.addEventListener('click',()=>{if(step.mode==='home')Site.go('projects');else Site.step(1)});
 ui.addEventListener('pointerover',e=>{cur.off=!!e.target.closest('a,button')});ui.addEventListener('pointerout',()=>{cur.off=false});
 const back=()=>{const w=where();if(w.lang!==LANG){LANG=w.lang;dress();if(Site.line&&drawn(Site.state))Site.line.set(Site.state)}Site.go(w.to,{back:true})};
 addEventListener('popstate',back);if(!REAL)addEventListener('hashchange',back);
@@ -310,7 +320,7 @@ let rs;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(async()=>{
   if(first==='home'){
     await Promise.all([Site.lined,type]);if(await Promise.race([Site.sheet.then(()=>1),pause(.7).then(()=>0)]))await Site.world();
     Site.line.set('home');Site.t0=Site.clock;Site.line.tl.time(0);Site.state='home';
-    gsap.fromTo([menu,more],{opacity:0},{opacity:1,duration:1.4,delay:calm?0:2.1});gsap.delayedCall(calm?0:5.4,()=>{if(Site.state==='home')stepper('home')});
+    gsap.fromTo([menu,flag,more],{opacity:0},{opacity:1,duration:1.4,delay:calm?0:2.1});gsap.delayedCall(calm?0:5.4,()=>{if(Site.state==='home')stepper('home')});
     gsap.delayedCall(8.5,()=>Site.world());
   }else{                                                              // somebody opened a link to a page inside
     await Promise.all([Site.world(),type]);home.style.visibility='hidden';canvas.style.visibility='visible';brand.style.visibility='visible';World.st.kind='pick';World.st.p=1;World.show(null);Site.go(w.to,{back:true});
