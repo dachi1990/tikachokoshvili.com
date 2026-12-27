@@ -3,7 +3,7 @@
 const World=(()=>{
   const COUNT=PROJECTS.length,CUT=3,NF=COUNT*CUT,TAU=Math.PI*2,FAR=3.1;             // FAR: distance of the eye, the ring has the radius 1
   const STEP=TAU/COUNT,SLIT=STEP*.935/CUT,WIDE=2*Math.sin(SLIT/2)*.978,TALL=.302;
-  const SHEET=[4,3],NIGHT=-1;
+  const SHEET=[4,Math.ceil(COUNT/4)],NIGHT=-1;                                     // SHEET: columns and rows of img/ring.webp, made by tools/covers.py
   const wrap=a=>{a=(a+Math.PI)%TAU;return (a<0?a+TAU:a)-Math.PI};
   let gl,cv,u={},prog,buf,big=700,up=.05,low=.285,tall=false,M=12;
   const st={kind:'free',p:0,who:-1,flip:false,q:0,dir:1,info:0,vel:.055,spin:0,spin0:0,turn:0,over:-1,zoom:1,low:0,top:0,lead:-1};
