@@ -19,14 +19,14 @@ const Site={at:'',state:null,s:0,n:0,line:null,clock:0,t0:0,busy:false,queue:nul
     const key=n+'/'+s+'/'+W+'x'+H;if(this.cache.has(key))return this.cache.get(key);
     const p=PROJECTS[n],item=p.pics[s],one=typeof item==='string'&&!item.startsWith('draw-')&&!(calm&&tall());
     const job=(async()=>{
-      if(one){const [w,h]=IMG[item];return World.picture(await load(this.file(item,Math.max(W,H*w/h)*D)),{x:.5,y:.55})}
+      if(one){const [w,h]=IMG[item];return World.picture(await pixels(this.file(item,Math.max(W,H*w/h)*D)),{x:.5,y:.55})}
       // two or three pictures side by side (one above the other on a phone), or a drawing on dark green
       const c=document.createElement('canvas'),x=c.getContext('2d'),q=Math.min(D,3000/Math.max(W,H));c.width=Math.round(W*q);c.height=Math.round(H*q);x.scale(q,q);x.imageSmoothingQuality='high';
-      if(typeof item==='string'){const plan=item.startsWith('draw-'),[w,h]=IMG[item],k=plan?Math.min(W*(tall()?.88:.80)/w,H*(tall()?.6:.70)/h):W/w,im=await load(this.file(item,w*k*D));x.fillStyle=plan?'#343e3b':'#0b0a09';x.fillRect(0,0,W,H);x.drawImage(im,(W-w*k)/2,(H-h*k)/2-H*(tall()?.05:.02),w*k,h*k)}
+      if(typeof item==='string'){const plan=item.startsWith('draw-'),[w,h]=IMG[item],k=plan?Math.min(W*(tall()?.88:.80)/w,H*(tall()?.6:.70)/h):W/w,im=await pixels(this.file(item,w*k*D));x.fillStyle=plan?'#343e3b':'#0b0a09';x.fillRect(0,0,W,H);x.drawImage(im,(W-w*k)/2,(H-h*k)/2-H*(tall()?.05:.02),w*k,h*k);if(im.close)im.close()}
       else{
         const gap=Math.max(5,Math.min(W,H)*.009),v=tall(),A=item.map(i=>IMG[i][0]/IMG[i][1]).map(a=>v?1/a:a),sum=A.reduce((a,b)=>a+b),L=(v?H:W)-gap*(item.length-1);let o=0;
         x.fillStyle='#0b0a09';x.fillRect(0,0,W,H);
-        const ims=await Promise.all(item.map((i,j)=>{const a=IMG[i],l=L*A[j]/sum,w=v?W:l,h=v?l:H;return load(this.file(i,Math.max(w,h*a[0]/a[1])*D))}));
+        const ims=await Promise.all(item.map((i,j)=>{const a=IMG[i],l=L*A[j]/sum,w=v?W:l,h=v?l:H;return pixels(this.file(i,Math.max(w,h*a[0]/a[1])*D))}));
         ims.forEach((im,j)=>{const l=L*A[j]/sum,[w,h]=v?[W,l]:[l,H];this.lay(x,im,v?0:o,v?o:0,w,h,.5,.5);o+=l+gap});
       }
       return World.picture(c,{x:.5,y:.5});
@@ -35,19 +35,19 @@ const Site={at:'',state:null,s:0,n:0,line:null,clock:0,t0:0,busy:false,queue:nul
     if(this.cache.size>7){const [k,old]=this.cache.entries().next().value;this.cache.delete(k);old.then(o=>World.drop(o),()=>{})}
     return job;
   },
-  lay(x,im,l,t,w,h,px,py){const r=World.crop(im.naturalWidth/im.naturalHeight,w/h,px,py),a=im.naturalWidth,b=im.naturalHeight;x.drawImage(im,r[0]*a,r[1]*b,(r[2]-r[0])*a,(r[3]-r[1])*b,l,t,w,h)},
+  lay(x,im,l,t,w,h,px,py){const a=im.naturalWidth||im.width,b=im.naturalHeight||im.height,r=World.crop(a/b,w/h,px,py);x.drawImage(im,r[0]*a,r[1]*b,(r[2]-r[0])*a,(r[3]-r[1])*b,l,t,w,h);if(im.close)im.close()},
   covers:[],kept:[],
   cover(n){                                                           // there at once, sharp as soon as the large file has arrived
     if(this.covers[n]&&(this.covers[n].t||this.covers[n].busy))return this.covers[n];
     const p=PROJECTS[n],[w,h]=IMG[p.pics[0]],c=this.covers[n]={t:null,w,h,x:p.pos[2],y:p.pos[3],n,k:0,busy:true};
-    load(this.file(p.pics[0],Math.max(W,H*w/h)*D)).then(im=>{World.fill(c,im);c.busy=false;this.kept=this.kept.filter(i=>i!==n);this.kept.push(n);if(this.kept.length>5){const k=this.kept.shift();World.drop(this.covers[k]);this.covers[k]=null}},()=>{c.busy=false});
+    pixels(this.file(p.pics[0],Math.max(W,H*w/h)*D)).then(im=>{World.fill(c,im);c.busy=false;this.kept=this.kept.filter(i=>i!==n);this.kept.push(n);if(this.kept.length>5){const k=this.kept.shift();World.drop(this.covers[k]);this.covers[k]=null}},()=>{c.busy=false});
     return c;
   },
   warm(n,s){if(n<0||!PROJECTS[n].pics[s])return;if(s)this.picture(n,s).catch(()=>{});else this.cover(n)},
   faces:[],
   face(k){                                                            // Tika's photo: the left third of the wall, on a phone all of it
     const key=W+'x'+H;if(this.faces.key!==key){this.faces.forEach(f=>f.then(World.drop));this.faces=[];this.faces.key=key}
-    return this.faces[k]||(this.faces[k]=load(`img/${['portrait-sofa','portrait-red'][k]}.webp`).then(im=>{
+    return this.faces[k]||(this.faces[k]=pixels(`img/${['portrait-sofa','portrait-red'][k]}.webp`).then(im=>{
       const c=document.createElement('canvas'),x=c.getContext('2d'),q=Math.min(D,3000/Math.max(W,H)),v=small()&&tall();c.width=Math.round(W*q);c.height=Math.round(H*q);x.scale(q,q);x.imageSmoothingQuality='high';x.fillStyle='#0b0a09';x.fillRect(0,0,W,H);
       this.lay(x,im,0,0,v?W:W/3,H,...[[.62,.9],[.6,.55]][k]);return World.picture(c,{x:.5,y:.5,still:true,veil:v?[1,.9]:[0,.75]})}));
   },
