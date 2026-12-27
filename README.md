@@ -14,6 +14,8 @@ It is a plain website: HTML, CSS and JavaScript files. A small script adds what 
 | `site/film/` | The films, each in three formats. A browser takes the first one it can play. |
 | `hosting/build.mjs` | Writes `dist/`, the folder that goes online. It makes one HTML file for each address in both languages, with its own title, description, share picture and text for search engines, and it writes the site map. |
 | `hosting/files/` | The "page does not exist" page, the icon of the browser tab and the share pictures. |
+| `tools/` | Scripts that prepare pictures and check the site. They do not go online. |
+| `CLAUDE.md` | How Claude changes this site when someone asks for it in a chat. |
 | `vercel.json` | Hosting settings: the script to run, clean addresses, security headers and how long browsers keep files. |
 
 ## Addresses
@@ -22,9 +24,14 @@ It is a plain website: HTML, CSS and JavaScript files. A small script adds what 
 
 ## Adding or changing a project
 
-1. Change `site/js/content.js`, put the pictures in `site/img/` and their sizes in `site/js/sizes.js`. Changed files can keep their names: the script gives them a new address, so nobody sees an old version.
-2. A film is a picture whose name begins with `film-`. Its files go in `site/film/`, its first moment goes in `site/img/` as a picture, and both are listed in `site/js/sizes.js`.
-3. Add its share picture as `hosting/files/share/<id>.jpg`, 1200 × 630 pixels. This is the picture people see when someone sends the link. The build stops with a message if one is missing.
+1. Prepare each picture: `python3 tools/picture.py <file> <name>`. It needs Python with Pillow, and Node.
+2. Change `site/js/content.js`: the project, its pictures and their captions.
+3. If the first picture of a project changed, or a project was added, removed or moved: `python3 tools/covers.py`. It makes the pictures on the ring and the share pictures, which people see when someone sends a link.
+4. Check everything: `node tools/check.cjs`. It needs Playwright with Chromium.
+
+Changed files can keep their names: the build gives them a new address, so nobody sees an old version.
+
+A film is a picture whose name begins with `film-`. Its files go in `site/film/`, its first moment goes in `site/img/` as a picture, and both are listed in `site/js/sizes.js`.
 
 ## How a change goes online
 
