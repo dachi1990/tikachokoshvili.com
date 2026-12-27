@@ -43,20 +43,20 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 /* always there */
 .brand{position:absolute;z-index:5;left:var(--m);top:var(--top);line-height:0;visibility:hidden;transform-origin:0 0}
 .brand svg{display:block;height:clamp(19px,1.3vw,26px);overflow:visible;fill:var(--paper)}
-.menu{--gap:clamp(20px,2.3vw,46px);position:absolute;z-index:3;right:var(--row,var(--m));top:var(--top);display:flex;gap:var(--gap);font-size:calc(clamp(16px,1vw,20px)*var(--k));line-height:1.25}
+.menu{--gap:clamp(20px,2.3vw,46px);position:absolute;z-index:3;right:var(--m);top:var(--top);display:flex;gap:var(--gap);font-size:calc(clamp(16px,1vw,20px)*var(--k));line-height:1.25}
 .menu a{position:relative;padding:2px 0}
 .menu a::before{content:'';position:absolute;inset:-16px calc(var(--gap)/-2)}
 .menu a::after{content:'';position:absolute;left:0;right:0;bottom:-3px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 .menu a:hover::after,.menu a[aria-current]::after{transform:scaleX(1);transform-origin:left}
 .more{position:absolute;z-index:5;right:calc(var(--m) - 10px);top:calc(var(--top) - 12px);display:none;padding:12px 10px;font-size:calc(17px*var(--k));line-height:1.2}
 
-/* the other language: a small flag in the corner. It is made of 23 threads, and the wind takes them while one points at it */
+/* the other language: a small flag in the corner at the bottom. It is made of 23 threads, and the wind takes them while one points at it */
 @property --blow{syntax:'<angle>';inherits:true;initial-value:0deg}
 @property --wind{syntax:'<number>';inherits:true;initial-value:0}
 @keyframes blow{to{--blow:-360deg}}
-.lang{--of:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 230 150'%3E%3CclipPath id='r'%3E%3Crect width='230' height='150' rx='17'/%3E%3C/clipPath%3E%3Cg clip-path='url(%23r)'%3E%3Cpath fill='%23f4f2ee' d='M0 0h230v150H0z'/%3E%3Cpath fill='%23d3271c' d='M100 0h30v60h100v30H130v60h-30V90H0V60h100z'/%3E%3Cpath fill='%23d3271c' transform='translate(50 30)' d='M-4-4Q-5-14-10.5-21Q0-18.5 10.5-21Q5-14 4-4Q14-5 21-10.5Q18.5 0 21 10.5Q14 5 4 4Q5 14 10.5 21Q0 18.5-10.5 21Q-5 14-4 4Q-14 5-21 10.5Q-18.5 0-21-10.5Q-14-5-4-4Z'/%3E%3Cpath fill='%23d3271c' transform='translate(50 120)' d='M-4-4Q-5-14-10.5-21Q0-18.5 10.5-21Q5-14 4-4Q14-5 21-10.5Q18.5 0 21 10.5Q14 5 4 4Q5 14 10.5 21Q0 18.5-10.5 21Q-5 14-4 4Q-14 5-21 10.5Q-18.5 0-21-10.5Q-14-5-4-4Z'/%3E%3Cpath fill='%23d3271c' transform='translate(180 30)' d='M-4-4Q-5-14-10.5-21Q0-18.5 10.5-21Q5-14 4-4Q14-5 21-10.5Q18.5 0 21 10.5Q14 5 4 4Q5 14 10.5 21Q0 18.5-10.5 21Q-5 14-4 4Q-14 5-21 10.5Q-18.5 0-21-10.5Q-14-5-4-4Z'/%3E%3Cpath fill='%23d3271c' transform='translate(180 120)' d='M-4-4Q-5-14-10.5-21Q0-18.5 10.5-21Q5-14 4-4Q14-5 21-10.5Q18.5 0 21 10.5Q14 5 4 4Q5 14 10.5 21Q0 18.5-10.5 21Q-5 14-4 4Q-14 5-21 10.5Q-18.5 0-21-10.5Q-14-5-4-4Z'/%3E%3C/g%3E%3C/svg%3E");--wind:0;position:absolute;z-index:3;right:var(--flag,calc(var(--m)/2 - 11px));top:var(--top);height:calc(clamp(16px,1vw,20px)*1.25*var(--k) + 4px);display:flex;align-items:center;transition:--wind .6s;animation:blow 1.5s linear infinite paused}
+.lang{--of:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 230 150'%3E%3CclipPath id='r'%3E%3Crect width='230' height='150' rx='17'/%3E%3C/clipPath%3E%3Cg clip-path='url(%23r)'%3E%3Cpath fill='%23f4f2ee' d='M0 0h230v150H0z'/%3E%3Cpath fill='%23d3271c' d='M100 0h30v60h100v30H130v60h-30V90H0V60h100z'/%3E%3Cpath fill='%23d3271c' transform='translate(50 30)' d='M-4-4Q-5-14-10.5-21Q0-18.5 10.5-21Q5-14 4-4Q14-5 21-10.5Q18.5 0 21 10.5Q14 5 4 4Q5 14 10.5 21Q0 18.5-10.5 21Q-5 14-4 4Q-14 5-21 10.5Q-18.5 0-21-10.5Q-14-5-4-4Z'/%3E%3Cpath fill='%23d3271c' transform='translate(50 120)' d='M-4-4Q-5-14-10.5-21Q0-18.5 10.5-21Q5-14 4-4Q14-5 21-10.5Q18.5 0 21 10.5Q14 5 4 4Q5 14 10.5 21Q0 18.5-10.5 21Q-5 14-4 4Q-14 5-21 10.5Q-18.5 0-21-10.5Q-14-5-4-4Z'/%3E%3Cpath fill='%23d3271c' transform='translate(180 30)' d='M-4-4Q-5-14-10.5-21Q0-18.5 10.5-21Q5-14 4-4Q14-5 21-10.5Q18.5 0 21 10.5Q14 5 4 4Q5 14 10.5 21Q0 18.5-10.5 21Q-5 14-4 4Q-14 5-21 10.5Q-18.5 0-21-10.5Q-14-5-4-4Z'/%3E%3Cpath fill='%23d3271c' transform='translate(180 120)' d='M-4-4Q-5-14-10.5-21Q0-18.5 10.5-21Q5-14 4-4Q14-5 21-10.5Q18.5 0 21 10.5Q14 5 4 4Q5 14 10.5 21Q0 18.5-10.5 21Q-5 14-4 4Q-14 5-21 10.5Q-18.5 0-21-10.5Q-14-5-4-4Z'/%3E%3C/g%3E%3C/svg%3E");--wind:0;--edge:clamp(18px,1.1vw,30px);position:absolute;z-index:3;right:var(--edge);bottom:var(--edge);display:flex;align-items:center;transition:--wind .6s;animation:blow 1.5s linear infinite paused}
 html[lang=ka] .lang{--of:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 230 150'%3E%3CclipPath id='r'%3E%3Crect width='230' height='150' rx='17'/%3E%3C/clipPath%3E%3Cg clip-path='url(%23r)'%3E%3CclipPath id='t'%3E%3Cpath d='M115 75h115v75zv75H0zH0V0zV0h115z'/%3E%3C/clipPath%3E%3Cpath fill='%231c2f66' d='M0 0h230v150H0z'/%3E%3Cpath stroke='%23f4f2ee' stroke-width='30' d='M0 0l230 150M230 0L0 150'/%3E%3Cpath stroke='%23c4202f' stroke-width='19' clip-path='url(%23t)' d='M0 0l230 150M230 0L0 150'/%3E%3Cpath stroke='%23f4f2ee' stroke-width='50' d='M115 0v150M0 75h230'/%3E%3Cpath stroke='%23c4202f' stroke-width='30' d='M115 0v150M0 75h230'/%3E%3C/g%3E%3C/svg%3E")}
-.lang::before{content:'';position:absolute;inset:-14px -16px}
+.lang::before{content:'';position:absolute;inset:-14px -30px -30px -16px}      /* the corner of the window belongs to it */
 .lang i{position:relative;width:1px;height:15px;background:var(--of) calc(var(--i)*-1px) 0/23px 15px;transform:translateY(calc(sin(var(--blow) + var(--i)*21deg)*var(--wind)*(.3px + var(--i)*.06px)))}
 .lang i::after{content:'';position:absolute;inset:0;background:#000;opacity:calc(var(--wind)*(.13 + .13*cos(var(--blow) + var(--i)*21deg)))}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){.lang:hover{--wind:1;animation-play-state:running}}
@@ -149,7 +149,6 @@ body.aim,body.aim #world{cursor:none}
 /* narrow or upright: phones, and tablets held upright */
 @media(max-width:760px) and (min-height:481px),(max-aspect-ratio:95/100){
   :root{--m:22px;--top:max(20px,env(safe-area-inset-top));--low:max(26px,env(safe-area-inset-bottom))}
-  :root{--flag:var(--m);--row:calc(var(--m) + 23px + clamp(20px,2.3vw,46px))}
   .ln{--at:21%}
   .ln .o{stroke-width:32}
   .ln .ro{left:var(--m);right:var(--m);text-align:left;bottom:auto;top:calc(100% - var(--at) + 14px);max-width:17em}
@@ -176,13 +175,22 @@ body.aim,body.aim #world{cursor:none}
   .about .end p{font-size:calc(clamp(26px,7vw,44px)*var(--k));max-width:11em}
 }
 @media(max-height:480px) and (min-aspect-ratio:1/1){
-  :root{--m:max(28px,env(safe-area-inset-left));--top:18px;--low:20px;--flag:var(--m);--row:calc(var(--m) + 23px + 26px)}
+  :root{--m:max(28px,env(safe-area-inset-left));--top:18px;--low:20px}
+  .lang{right:var(--m);bottom:var(--low);height:calc(var(--small)*1.45)}
+  .project .tools{right:calc(var(--m) + 23px + var(--gap))}
   .words{width:34vw;font-size:15px}
   .fold nav{top:22%}
   .about{padding-top:calc(var(--vh)*30)}
   .mid h2{font-size:21px}
 }
-@media(max-width:700px){:root{--flag:calc(var(--m) + 76px)}.menu{display:none}.more{display:block}.lang{height:calc(20.4px*var(--k))}}
+@media(max-width:700px){.menu{display:none}.more{display:block}}
+/* an upright screen has its round button down there, so the flag stands beside the menu */
+@media(max-width:760px) and (min-height:481px),(max-aspect-ratio:95/100){
+  .lang{right:var(--m);top:var(--top);bottom:auto;height:calc(clamp(16px,1vw,20px)*1.25*var(--k) + 4px)}
+  .lang::before{inset:-14px -16px}
+  .menu{right:calc(var(--m) + 23px + var(--gap))}
+}
+@media(max-width:700px) and (min-height:481px){.lang{right:calc(var(--m) + 76px);height:calc(20.4px*var(--k))}}
 
 /* no graphics chip, or a very old browser: a plain page with everything on it */
 .plain,.plain body{overflow:auto;height:auto}
