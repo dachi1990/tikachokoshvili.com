@@ -17,13 +17,22 @@ precision highp float;layout(location=0) in vec4 a;layout(location=1) in vec4 b;
 out vec4 uv;flat out vec4 k;out vec4 m;void main(){gl_Position=a;uv=b;k=c;m=d;}`;
   const FS=`#version 300 es
 precision highp float;in vec4 uv;flat in vec4 k;in vec4 m;       // k: first picture, second picture, how much of the second, light. m: opacity, how far it fills the screen
-uniform sampler2D ring,one,two,room;uniform vec2 res,veil;out vec4 o;
+uniform sampler2D ring,one,two,room;uniform vec2 res,veil;uniform vec4 reel1,reel2;out vec4 o;
 float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 vec3 cubic(sampler2D s,vec2 p){                                     // stays crisp when a picture is enlarged
   vec2 z=vec2(textureSize(s,0)),q=p*z-.5,f=fract(q),i=floor(q)+.5,w0=f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(.5+f*(2.-1.5*f)),w3=f*f*(-.5+.5*f),w=w1+w2,t0=(i-1.)/z,t3=(i+2.)/z,t=(i+w2/w)/z;
   return max(vec3(0.),(textureLod(s,vec2(t.x,t0.y),0.).rgb*w.x*w0.y+textureLod(s,vec2(t0.x,t.y),0.).rgb*w0.x*w.y+textureLod(s,t,0.).rgb*w.x*w.y+textureLod(s,vec2(t3.x,t.y),0.).rgb*w3.x*w.y+textureLod(s,vec2(t.x,t3.y),0.).rgb*w.x*w3.y)/(w.x*w0.y+w0.x*w.y+w.x*w.y+w3.x*w.y+w.x*w3.y));}
 vec3 large(sampler2D s,vec2 p,vec2 x,vec2 y){vec2 z=vec2(textureSize(s,0));return max(length(x*z),length(y*z))<.98?cubic(s,p):textureGrad(s,p,x,y).rgb;}
-vec3 pick(float i,vec2 p,vec2 x,vec2 y){if(i<-.5)return vec3(.043,.039,.035);if(i<.5)return textureGrad(ring,p,x,y).rgb;if(i<1.5)return large(one,p,x,y);if(i<2.5)return large(two,p,x,y);return textureGrad(room,p,x,y).rgb;}
+const vec3 dark=vec3(.043,.039,.035);
+vec3 film(sampler2D s,vec4 r,vec2 p,vec2 x,vec2 y){                 // r: its middle and its width as parts of the screen, how many panes of glass, the gap beside it
+  float f=(p.x-r.x)/r.y+.5,far=(max(-f,f-1.))*r.y;vec2 g=vec2(1./r.y,1.);
+  if(far<=0.)return large(s,vec2(f,p.y),x*g,y*g);if(far<r.w)return dark;
+  // beside it stand upright panes of dark glass. Each one is turned a little differently and gives the film back softly, the further away the less
+  float n=floor(p.x*r.z),q=fract(p.x*r.z),h=hash(vec2(n,3.)),t=mod(f+(h-.5)*.09,2.);t=t>1.?2.-t:t;vec3 c=vec3(0.);
+  for(int i=0;i<12;i++){float a=float(i)*2.39996,l=sqrt((float(i)+.5)/12.);c+=textureLod(s,vec2(t,p.y)+vec2(cos(a),sin(a)*.5625)*l*.022,2.6).rgb;}
+  float seam=smoothstep(0.,.012,q)*smoothstep(1.,.988,q);
+  return mix(dark,c/12.,exp(-far*4.6)*.46*(.78+.44*h)*mix(.35,1.,seam));}
+vec3 pick(float i,vec2 p,vec2 x,vec2 y){if(i<-.5)return dark;if(i<.5)return textureGrad(ring,p,x,y).rgb;if(i<1.5)return reel1.y>0.?film(one,reel1,p,x,y):large(one,p,x,y);if(i<2.5)return reel2.y>0.?film(two,reel2,p,x,y):large(two,p,x,y);return textureGrad(room,p,x,y).rgb;}
 void main(){
   vec2 x1=dFdx(uv.xy),y1=dFdy(uv.xy),x2=dFdx(uv.zw),y2=dFdy(uv.zw);vec3 c=pick(k.x,uv.xy,x1,y1);if(k.z>0.)c=mix(c,pick(k.y,uv.zw,x2,y2),k.z);
   c=pow(c,vec3(2.2));vec3 r=mix(vec3(dot(c,vec3(.2126,.7152,.0722))),c,.94)*k.w;r=r/(1.+.35*r);c=mix(r,c*k.w,m.y);
@@ -38,7 +47,7 @@ void main(){
     cv=canvas;gl=cv.getContext('webgl2',{alpha:false,antialias:true,depth:false,powerPreference:'high-performance',preserveDrawingBuffer:TEST});
     prog=gl.createProgram();for(const [t,s] of [[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]]){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));gl.attachShader(prog,x)}
     gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(prog));gl.useProgram(prog);
-    ['ring','one','two','room'].forEach((n,i)=>gl.uniform1i(gl.getUniformLocation(prog,n),i));for(const n of ['res','veil'])u[n]=gl.getUniformLocation(prog,n);
+    ['ring','one','two','room'].forEach((n,i)=>gl.uniform1i(gl.getUniformLocation(prog,n),i));for(const n of ['res','veil','reel1','reel2'])u[n]=gl.getUniformLocation(prog,n);
     const none=new ImageData(1,1);for(const i of [1,2,3])texture(i,none);texture(0,sheet);
     buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,V.byteLength,gl.DYNAMIC_DRAW);
     for(let i=0;i<4;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,4,gl.FLOAT,false,64,i*16)}
@@ -69,6 +78,8 @@ void main(){
     pic.go+=((st.kind==='pick'&&st.p>=1&&!st.q&&!st.info&&pic===cur?1:0)-pic.go)*(1-Math.exp(-dt*1.3));
     pic.way+=dt*pic.go*Math.PI/clamp(wide/58,7,19);pic.at=.5-.5*Math.cos(pic.way);
   }
+  // a film stands upright in the middle of the wall: its middle and its width, as parts of the screen. When the text opens it moves up to the text
+  const reel=p=>{const px=W*D,w=Math.round(H*p.film*D)/px,x=lerp(.5,Math.min(.5,7/12-w/2),tall||(W<=760&&H>480)?0:io2(st.info));return [(Math.round((x-w/2)*px)+w*px/2)/px,w]};
   const fresh=pic=>{if(pic){pic.way=undefined;pic.at=pic.x}};
   // a large picture; as long as it is loading, the small one from the sheet stands in
   const show=(pic,r,unit)=>!pic?face(NIGHT,r):pic.n>=0&&pic.k<1?face(0,tile(pic.n,r),unit,r,pic.t?pic.k:0):face(pic.t?unit:NIGHT,r);
@@ -92,11 +103,12 @@ void main(){
       V[o+8]=f.i;V[o+9]=f.i2;V[o+10]=f.k;V[o+11]=s.light;V[o+12]=s.fade?(down?0:s.alpha):s.alpha;V[o+13]=s.fill;V[o+14]=1;V[o+15]=0}
       if(++n>=220)break}
     // nothing has moved: the picture on the screen is still right
-    const now=[n,st.low.toFixed(3),st.top.toFixed(3),...[cur,nxt,room].map(p=>p&&p.t?p.no:0)].join();let same=now===shown;
+    const now=[n,st.low.toFixed(3),st.top.toFixed(3),...[cur,nxt,room].map(p=>p&&p.t?p.no:0),...[cur,nxt].map(p=>p&&p.film?reel(p)[0].toFixed(5):0)].join();let same=now===shown;
     if(same)for(let i=n*64;i--;)if(V[i]!==was[i]){same=false;break}
     if(same)return;shown=now;was.set(V.subarray(0,n*64));
     gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferSubData(gl.ARRAY_BUFFER,0,V.subarray(0,n*64));gl.clear(gl.COLOR_BUFFER_BIT);
     [cur,nxt,room].forEach((p,i)=>{if(p&&p.t){gl.activeTexture(gl.TEXTURE1+i);gl.bindTexture(gl.TEXTURE_2D,p.t)}});
+    [cur,nxt].forEach((p,i)=>gl.uniform4f(i?u.reel2:u.reel1,...(p&&p.film?reel(p):[0,0]),M,Math.max(5,Math.min(W,H)*.009)/W));
     gl.uniform2f(u.res,cv.width,cv.height);gl.uniform2f(u.veil,st.low,st.top);gl.drawElements(gl.TRIANGLES,n*6,gl.UNSIGNED_SHORT,0);
   }
 
@@ -158,7 +170,7 @@ void main(){
       if(!st.held&&!st.aim){st.vel+=(want-st.vel)*(1-Math.exp(-dt*1.5));if(free)st.spin+=st.vel*dt}}
     for(let i=0;i<NF;i++){const w=clamp(st.vel*.42,-1.35,1.35)*(Math.abs(st.vel)>.12?1:0),lag=3+5*rnd(i);tw[i]+=(w-tw[i])*(1-Math.exp(-dt*lag))}
     for(let n=0;n<COUNT;n++)lit[n]+=((st.over<0||!free?0:st.over===n?1:-1)-lit[n])*(1-Math.exp(-dt*7));
-    const vx=(Ptr.x-lastX)/Math.max(dt,.004);lastX=Ptr.x;ripple+=(clamp(vx*.10,-.20,.20)*Ptr.on-ripple)*(1-Math.exp(-dt*5));if(calm)ripple=0;
+    const vx=(Ptr.x-lastX)/Math.max(dt,.004);lastX=Ptr.x;ripple+=((cur&&cur.film?0:clamp(vx*.10,-.20,.20)*Ptr.on)-ripple)*(1-Math.exp(-dt*5));if(calm)ripple=0;
     if(!free&&st.p>=1)wall();else ring(dt);flush();
   }
 
@@ -192,6 +204,9 @@ void main(){
   const api={st,can,init,size,draw,crop,ready:false,
     picture(src,o){const p={t:texture(1,src),no:++count,w:src.naturalWidth||src.width,h:src.naturalHeight||src.height,k:1,n:-1,...o};shown='';shade(p,src);if(src.close)src.close();return p},
     fill(p,src){p.t=texture(1,src);p.no=++count;shown='';shade(p,src);if(src.close)src.close();gsap.to(p,{k:1,duration:calm?.01:.5,ease:'none'})},
+    frame(p,src){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,p.t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);gl.generateMipmap(gl.TEXTURE_2D);p.no=++count;shown=''},      // a film goes on
+    reel,on:p=>p===cur||p===nxt,
+    get film(){const p=nxt&&st.q>.55?nxt:cur;return st.kind==='pick'&&st.p>=1&&p&&p.film?p:null},                                    // the film one is looking at
     drop(p){if(!p||!p.t)return;if(p===cur||p===nxt||p===room)p.old=true;else{gl.deleteTexture(p.t);p.t=null}},
     get wall(){return cur},
     show(p){const old=cur;cur=p;nxt=null;st.q=0;st.lead=-1;fresh(p);if(old&&old!==p&&(old.old||old.once))api.drop(old)},

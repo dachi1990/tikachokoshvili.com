@@ -1,7 +1,7 @@
 /* For a browser that cannot draw the wall and the ring: the same content as one plain page. */
 function Plain(to){
   document.documentElement.classList.add('plain');
-  const img=(n,first)=>{const [w,h,f]=IMG[n];return `<img src="img/${n}-${f[Math.min(1,f.length-1)]}.webp" width="${w}" height="${h}" alt="${tr(CAPTIONS[n])||''}"${first?'':' loading="lazy"'}>`};
+  const img=(n,first)=>{const [w,h,f]=IMG[n];if(FILMS[n])return `<video controls playsinline preload="none" poster="img/${n}-${f[0]}.webp" width="${w}" height="${h}" style="width:auto" aria-label="${tr(CAPTIONS[n])}">${FILMS[n].map(([src,type])=>`<source src="${src}" type='${type}'>`).join('')}</video>`;return `<img src="img/${n}-${f[Math.min(1,f.length-1)]}.webp" width="${w}" height="${h}" alt="${tr(CAPTIONS[n])||''}"${first?'':' loading="lazy"'}>`};
   const all=document.createElement('main');all.className='all';
   all.innerHTML=`<header><b>${tr(UI.name)}</b>${['about','projects','contact'].map(k=>`<a href="${link(k)}" data-to="${k}">${tr(UI[k])}</a>`).join('')}<a href="${link('',1-LANG)}" data-swap lang="${LANG?'en':'ka'}">${LANG?'English':'ქართული'}</a></header>
   <section><h1>${tr(UI.name)}</h1><p>${tr(UI.role)}, ${tr(UI.city)}</p></section>

@@ -25,7 +25,7 @@
       ]
     },
     {
-      "source": "/(css|js|lib|fonts|img)/(.*)",
+      "source": "/(css|js|lib|fonts|img|film)/(.*)",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
       ]

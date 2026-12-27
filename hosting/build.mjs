@@ -21,7 +21,7 @@ const dist = join(root, 'dist');
 const template = await readFile(join(site, 'index.html'), 'utf8');
 // The words of the site and the sizes of its pictures. A text is [English, Georgian].
 const { UI, PROJECTS, ABOUT, CONTACT, CAPTIONS } = await data('content.js', 'UI,PROJECTS,ABOUT,CONTACT,CAPTIONS');
-const { IMG } = await data('sizes.js', 'IMG');
+const { IMG, FILMS } = await data('sizes.js', 'IMG,FILMS');
 
 async function data(file, names) {
   return vm.runInNewContext(`${await readFile(join(site, 'js', file), 'utf8')};({${names}})`);
@@ -49,6 +49,10 @@ function pages(language) {
   const p = (...texts) => texts.map((text) => `<p>${escape(text)}</p>`).join('');
   const picture = (id) => {
     const [width, height, files] = IMG[id];
+    if (FILMS[id]) {
+      const sources = FILMS[id].map(([file, type]) => `<source src="${file}" type="${escape(type)}">`).join('');
+      return `<video controls playsinline preload="none" poster="img/${id}-${files[0]}.webp" width="${width}" height="${height}" style="width:auto" aria-label="${escape(t(CAPTIONS[id]) ?? '')}">${sources}</video>`;
+    }
     return `<img src="img/${id}-${files[Math.min(1, files.length - 1)]}.webp" width="${width}" height="${height}" alt="${escape(t(CAPTIONS[id]) ?? '')}" loading="lazy">`;
   };
   const facts = (project) => [t(project.type), t(project.place), project.year].join(', ');
@@ -104,9 +108,9 @@ const pictures = createHash('sha256');
 for (const name of (await readdir(join(site, 'img'))).sort()) pictures.update(name).update(await readFile(join(site, 'img', name)));
 const pictureVersion = print(pictures);
 
-/** Adds ?v= with a print of the content to every local style, script, font and picture, so browsers can keep them for good. */
+/** Adds ?v= with a print of the content to every local style, script, font, film and picture, so browsers can keep them for good. */
 async function stamp(text) {
-  const files = new Set(Array.from(text.matchAll(/(?<=["'(/])(?:css|js|lib|fonts)\/[\w.-]+(?=["')])/g), ([file]) => file));
+  const files = new Set(Array.from(text.matchAll(/(?<=["'(/])(?:css|js|lib|fonts|film)\/[\w.-]+(?=["')])/g), ([file]) => file));
   for (const file of files) {
     const version = print(createHash('sha256').update(await readFile(join(dist, file))));
     text = text.replaceAll(file, `${file}?v=${version}`);

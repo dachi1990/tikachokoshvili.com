@@ -16,7 +16,7 @@ const Site={at:'',state:null,s:0,n:0,line:null,clock:0,t0:0,busy:false,queue:nul
   cache:new Map(),
   file(name,w){const f=IMG[name][2],need=Math.min(w*.86,touch&&Math.min(W,H)<600?1700:9999);return `img/${name}-${f.find(x=>x>=need)||f[f.length-1]}.webp`},
   async picture(n,s){                                                 // picture s of project n, ready for the full screen
-    if(!s)return this.cover(n);
+    if(!s)return this.cover(n);if(Film.is(PROJECTS[n].pics[s]))return Film.get(PROJECTS[n].pics[s]);
     const key=n+'/'+s+'/'+W+'x'+H;if(this.cache.has(key))return this.cache.get(key);
     const p=PROJECTS[n],item=p.pics[s],one=typeof item==='string'&&!item.startsWith('draw-')&&!(calm&&tall());
     const job=(async()=>{
@@ -68,8 +68,8 @@ const Site={at:'',state:null,s:0,n:0,line:null,clock:0,t0:0,busy:false,queue:nul
   wants:0,
   hurry(){if(!calm)gsap.globalTimeline.timeScale(3)},
   done(){                                                             // a movement has ended: is there something somebody has asked for meanwhile?
-    this.busy=false;gsap.globalTimeline.timeScale(1);const q=this.queue,d=Math.sign(this.wants),t=this.asked;this.queue=null;this.asked=false;
-    if(q)this.go(...q);else if(this.state==='project'){if(t)this.words(true);else if(d){this.wants-=d;this.step(d)}}
+    this.busy=false;gsap.globalTimeline.timeScale(1);const q=this.queue,d=Math.sign(this.wants),t=this.asked,f=this.sought;this.queue=null;this.asked=this.sought=false;
+    if(q)this.go(...q);else if(this.state==='project'){if(f)this.see();else if(t)this.words(true);else if(d){this.wants-=d;this.step(d)}}
   },
   address(to,swap){const u=link(to);try{if((REAL?location.pathname:location.hash)!==u)history[swap?'replaceState':'pushState'](null,'',u)}catch(e){if(!REAL)location.hash=u}},
   headline(){const k=kind(this.at),n=byId(this.at);document.title=k==='home'?tr(UI.name)+', '+(LANG?tr(UI.role):'architect and interior designer'):(k==='project'?tr(PROJECTS[n].name):tr(UI[k==='ring'?'projects':k]))+', '+tr(UI.name);
@@ -98,9 +98,13 @@ const Site={at:'',state:null,s:0,n:0,line:null,clock:0,t0:0,busy:false,queue:nul
     if(drawn(next))this.arrive(next);if(next==='project')this.warm(n,1);if(next==='ring')this.shown=-1;if(next==='about')this.face(1);
   },
   beside(d){const p=PROJECTS[this.n],s=this.s+d;return s<0||s>=p.pics.length?this.cover((this.n+d+PROJECTS.length)%PROJECTS.length):this.picture(this.n,s)},
-  async step(d){                                                      // the next picture or the one before; after the last one the next project
+  see(){                                                              // straight to the film of this project
+    const s=Film.of(this.n);if(s<0)return;if(this.busy){this.sought=true;this.hurry();return}
+    if(this.told&&small())this.words(false);if(this.s===s)Film.again();else this.step(Math.sign(s-this.s),s);
+  },
+  async step(d,to){                                                   // the next picture or the one before; after the last one the next project
     if(this.busy&&this.state==='project'&&!this.queue&&this.clock-this.began>.35){this.wants=clamp(this.wants+d,-2,2);this.hurry()}
-    if(this.busy||this.state!=='project')return;const p=PROJECTS[this.n],s=this.s+d;this.began=this.clock;
+    if(this.busy||this.state!=='project')return;const p=PROJECTS[this.n],s=to===undefined?this.s+d:to;this.began=this.clock;
     if(s>=p.pics.length||s<0){this.go(PROJECTS[(this.n+d+PROJECTS.length)%PROJECTS.length].id,{dir:d});return}
     this.busy=true;cursor.classList.add('wait');let pic;try{pic=await Promise.race([this.picture(this.n,s),new Promise(r=>this.skip=r)])}catch(e){}finally{cursor.classList.remove('wait');this.skip=null}
     if(!pic){World.back();this.done();return}                          // it did not arrive, or somebody wants to go elsewhere
@@ -134,11 +138,12 @@ const Site={at:'',state:null,s:0,n:0,line:null,clock:0,t0:0,busy:false,queue:nul
   title(n){
     clearTimeout(this.tt);if(n===null){this.lines(box,false);gsap.to('.tools',{opacity:0,duration:.3});this.tt=setTimeout(()=>box.style.visibility='hidden',450);return}
     const p=PROJECTS[n];$('h1',box).innerHTML=up(tr(p.name));$('.meta',box).innerHTML=up([tr(p.type),tr(p.place),p.year].join(', '));box.style.visibility='visible';this.lines(box,true);gsap.fromTo('.tools',{opacity:0},{opacity:1,duration:.8,delay:.35});stepper('project');
-    words.innerHTML=`<div>${tr(p.text).map(t=>`<p>${nb(t)}</p>`).join('')}<dl>${['type','place','year','area','scope'].filter(k=>p[k]).map(k=>`<dt>${tr(UI[k])}</dt><dd>${tr(p[k])}</dd>`).join('')}</dl></div>`;this.tell();
+    words.innerHTML=`<div>${tr(p.text).map(t=>`<p>${nb(t)}</p>`).join('')}<dl>${['type','place','year','area','scope'].filter(k=>p[k]).map(k=>`<dt>${tr(UI[k])}</dt><dd>${tr(p[k])}</dd>`).join('')}${Film.of(n)<0?'':`<dt>${tr(UI.film)}</dt><dd><button type="button" data-film>${tr(UI.before)}</button></dd>`}</dl></div>`;this.tell();
   },
-  tell(){const p=PROJECTS[this.n],a=[].concat(p.pics[this.s]);said.textContent=`${tr(UI.picture)} ${this.s+1}/${p.pics.length}. ${a.map(i=>tr(CAPTIONS[i])).join('. ')}`},
+  offer(){const s=Film.of(this.n);$('.see',box).classList.toggle('on',s>=0&&s!==this.s&&!this.told)},
+  tell(){const p=PROJECTS[this.n],a=[].concat(p.pics[this.s]);this.offer();said.textContent=`${tr(UI.picture)} ${this.s+1}/${p.pics.length}. ${a.map(i=>tr(CAPTIONS[i])).join('. ')}`},
   words(on){
-    if(!!on===!!this.told)return;this.told=on;const b=$('.tell',box);b.setAttribute('aria-expanded',!!on);b.textContent=tr(on?UI.less:UI.more);words.setAttribute('aria-hidden',!on);clearTimeout(this.wt);
+    if(!!on===!!this.told)return;this.told=on;const b=$('.tell',box);b.setAttribute('aria-expanded',!!on);b.textContent=tr(on?UI.less:UI.more);words.setAttribute('aria-hidden',!on);clearTimeout(this.wt);this.offer();
     const here=this.state==='project',c=$$('p,dl',words);if(here){World.info(on);stepper(on?null:'project')}this.lift(on,here);
     if(on){words.scrollTop=0;words.style.visibility='visible';gsap.fromTo(c,{opacity:0,y:22},{opacity:1,y:0,duration:.9,ease:'power2.out',stagger:.09,delay:calm?0:.4,overwrite:true})}else{if(c.length)gsap.to(c,{opacity:0,duration:.25,overwrite:true});this.wt=setTimeout(()=>words.style.visibility='hidden',280)}
   },
@@ -180,7 +185,7 @@ const Site={at:'',state:null,s:0,n:0,line:null,clock:0,t0:0,busy:false,queue:nul
   frame(d){
     const dt=Math.min(.05,d);this.clock+=d;Ptr.step(dt,this.clock);
     if(this.line&&this.line.kind&&home.style.visibility!=='hidden'){const L=this.line,t=calm?L.len+4:this.clock-this.t0;L.tl.time(Math.min(t,L.tl.duration()));L.draw(t)}
-    if(canvas.style.visibility==='visible'&&World.ready){World.draw(dt);
+    if(canvas.style.visibility==='visible'&&World.ready){Film.tick();World.draw(dt);
       if(this.state==='ring'){const o=World.st.over,n=o>=0?o:World.front();if(this.shown<0||this.clock-(this.since||0)>.16||o>=0){if(n!==this.shown)this.since=this.clock;this.label(n)}}}
     pointer(dt);
   }
@@ -197,7 +202,7 @@ function dress(){
   more.textContent=tr(fold.on?UI.close:UI.menu);
   $('nav',fold).innerHTML=LINKS().replace(/<a ([^>]*)>([^<]*)<\/a>/g,(m,a,t)=>`<a ${a}>${up(t)}</a>`);
   $('.foot',fold).innerHTML=`<p><button type="button" data-lang="0" lang="en"${LANG?'':' aria-current="true"'}>English</button><button type="button" data-lang="1" lang="ka"${LANG?' aria-current="true"':''}>ქართული</button></p><a href="mailto:${CONTACT.mail}">${CONTACT.mail}</a>`;
-  $('.tell',box).textContent=tr(Site.told?UI.less:UI.more);$('.shut',box).textContent=tr(UI.close);
+  $('.see',box).textContent=tr(UI.before);Film.label();$('.tell',box).textContent=tr(Site.told?UI.less:UI.more);$('.shut',box).textContent=tr(UI.close);
   names.setAttribute('aria-label',tr(UI.projects));names.innerHTML=PROJECTS.map(p=>`<li><a data-go="${p.id}" href="${link(p.id)}">${tr(p.name)}</a></li>`).join('');names.inert=Site.state!=='ring';
   $$('a',names).forEach((a,i)=>a.addEventListener('focus',()=>{if(onRing()){World.st.over=-1;World.face(i)}}));
   step.setAttribute('aria-label',tr(step.mode==='home'?UI.enter:UI.next));cur.mode='-';Site.headline();
@@ -236,15 +241,17 @@ function mark(){                                                      // one pie
 }
 function stepper(m){step.mode=m;if(m){mark();step.setAttribute('aria-label',tr(m==='home'?UI.enter:UI.next))}gsap.to(step,{autoAlpha:m?1:0,duration:m?.8:.3,delay:m?.3:0,overwrite:true})}
 function pointer(dt){
-  const S=Site,st=S.state,over=World.st.over,on=!touch&&Ptr.ton&&!cur.off&&(st==='ring'||st==='project');let mode='';
-  if(st==='ring')mode=World.st.held?'drag':over>=0?'open':'drag';else if(st==='project')mode=S.told&&Ptr.tx>.58?'':Ptr.tx<.5?'prev':'next';
-  cur.x+=(Ptr.tx*W-cur.x)*(1-Math.exp(-dt*18));cur.y+=(Ptr.ty*H-cur.y)*(1-Math.exp(-dt*18));cur.k+=((on&&mode?1:0)-cur.k)*(1-Math.exp(-dt*10));
+  const S=Site,st=S.state,over=World.st.over,on=!touch&&Ptr.ton&&!cur.off&&(st==='ring'||st==='project');let mode='',idle=false;
+  if(st==='ring')mode=World.st.held?'drag':over>=0?'open':'drag';else if(st==='project'){mode=S.told&&Ptr.tx>.58?'':Ptr.tx<.5?'prev':'next';if(Film.hit(Ptr.tx*W)){mode='film';idle=!Film.halted&&S.clock-(cur.at||0)>1.3}}      // over a film that plays the pointer gets out of the way
+  cur.x+=(Ptr.tx*W-cur.x)*(1-Math.exp(-dt*18));cur.y+=(Ptr.ty*H-cur.y)*(1-Math.exp(-dt*18));cur.k+=((on&&mode&&!idle?1:0)-cur.k)*(1-Math.exp(-dt*10));
   if(cur.k>.002||cur.was){cur.was=cur.k>.002;cursor.style.opacity=cur.was?cur.k:0;cursor.style.transform=`translate(${cur.x.toFixed(1)}px,${cur.y.toFixed(1)}px) scale(${(.6+.4*cur.k).toFixed(3)})`}
   document.body.classList.toggle('aim',!!(on&&mode));
-  if(mode!==cur.mode){cur.mode=mode;$('b',cursor).textContent=mode==='open'?tr(UI.open):mode==='drag'?tr(UI.drag):'';const a=$('.arrow',svg);if(a){a.classList.toggle('on',mode==='prev'||mode==='next');a.style.transform=mode==='prev'?'rotate(180deg)':''}}
+  const word=mode==='open'?tr(UI.open):mode==='drag'?tr(UI.drag):mode==='film'?Film.word:'';
+  if(mode+word!==cur.mode){cur.mode=mode+word;$('b',cursor).textContent=word;const a=$('.arrow',svg);if(a){a.classList.toggle('on',mode==='prev'||mode==='next');a.style.transform=mode==='prev'?'rotate(180deg)':''}}
 }
 
 /* ---- hands ---- */
+addEventListener('pointermove',()=>{cur.at=Site.clock},{passive:true});
 let grab=null,wheel=0,wheelAt=0,lock=0;
 const onRing=()=>Site.state==='ring';
 canvas.addEventListener('pointerdown',e=>{
@@ -268,6 +275,7 @@ const drop=e=>{
   if(h)World.st.vel=late?0:clamp(g.v/World.big,-4,4);
   if(g.far<7&&e.type==='pointerup'){
     if(onRing()){const n=World.hit(e.clientX,e.clientY);if(n>=0)Site.go(PROJECTS[n].id)}
+    else if(Film.hit(e.clientX))Film.toggle();
     else if(Site.state==='project'){if(!Site.told)Site.step(e.clientX<W*(touch?.3:.5)?-1:1);else if(small()||e.clientX<W*.58)Site.words(false)}
     return}
   if(Site.state==='project'&&g.dir&&!Site.busy){if(e.type==='pointerup'&&(g.q>.3||(!late&&-g.v*g.dir>420)))Site.step(g.dir);else World.back()}
@@ -283,21 +291,23 @@ addEventListener('wheel',e=>{
   if(Math.abs(wheel)>50){if(Site.state==='home'){if(wheel>0)Site.go('projects')}else if(!Site.busy)Site.step(wheel>0?1:-1);wheel=0;lock=now+1050}
 },{passive:true});
 addEventListener('keydown',e=>{
-  if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key,s=Site.state,d=k==='ArrowRight'||k==='ArrowDown'?1:k==='ArrowLeft'||k==='ArrowUp'?-1:0,free=document.activeElement===document.body;
+  if(e.metaKey||e.ctrlKey||e.altKey||(e.target.type==='range'&&/^Arrow|^Page|^Home|^End/.test(e.key)))return;const k=e.key,s=Site.state,d=k==='ArrowRight'||k==='ArrowDown'?1:k==='ArrowLeft'||k==='ArrowUp'?-1:0,free=document.activeElement===document.body;
   if(k==='Escape'){if(fold.on){foldOut(false);more.focus()}else if(Site.told)Site.words(false);else if(s==='project')Site.go('projects');else if(s&&s!=='home')Site.go('');return}
   if(fold.on)return;
   if(s==='home'&&d>0)Site.go('projects');
   else if(s==='ring'){if(d){e.preventDefault();World.st.over=-1;World.face((World.front()+d+PROJECTS.length)%PROJECTS.length)}else if(k==='Enter'&&free)Site.go(PROJECTS[World.front()].id)}
+  else if(k===' '&&Film.on&&(free||e.target.type==='range')){e.preventDefault();if(!e.repeat)Film.toggle()}
   else if(s==='project'&&d&&!(Site.told&&small())){e.preventDefault();if(!e.repeat||!Site.busy)Site.step(d)}
 });
 document.addEventListener('dragstart',e=>e.preventDefault());               // a link that is pressed while the hand still moves is a click, not a drag
 document.addEventListener('click',e=>{
   const l=e.target.closest('[data-lang]');if(l){Site.speak(+l.dataset.lang);if(fold.on)foldOut(false);return}
   const c=e.target.closest('.copy');if(c){const ok=()=>{c.textContent=tr(UI.copied);setTimeout(()=>{c.textContent=tr(UI.copy)},1800)};(navigator.clipboard?navigator.clipboard.writeText(CONTACT.mail):Promise.reject()).then(ok,()=>{const t=document.createElement('textarea');t.value=CONTACT.mail;document.body.append(t);t.select();try{document.execCommand('copy')&&ok()}catch(_){}t.remove()});return}
+  if(e.target.closest('[data-film]')){if(Site.at&&byId(Site.at)>=0)Site.see();return}
   const a=e.target.closest('[data-go]');if(!a||e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();if(a.dataset.go===Site.at&&fold.on)foldOut(false);Site.go(a.dataset.go);
 });
 $('.shut',box).addEventListener('click',()=>Site.go('projects'));$('.tell',box).addEventListener('click',()=>{if(Site.state==='project')Site.words(!Site.told);else if(Site.busy){Site.asked=true;Site.hurry()}});step.addEventListener('click',()=>{if(step.mode==='home')Site.go('projects');else Site.step(1)});
-ui.addEventListener('pointerover',e=>{cur.off=!!e.target.closest('a,button')});ui.addEventListener('pointerout',()=>{cur.off=false});
+ui.addEventListener('pointerover',e=>{cur.off=!!e.target.closest('a,button,input')});ui.addEventListener('pointerout',()=>{cur.off=false});
 const back=()=>{const w=where();if(w.lang!==LANG){LANG=w.lang;dress();if(Site.line&&drawn(Site.state))Site.line.set(Site.state)}Site.go(w.to,{back:true})};
 addEventListener('popstate',back);if(!REAL)addEventListener('hashchange',back);
 
