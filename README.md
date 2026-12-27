@@ -34,7 +34,9 @@ It is a plain website: HTML, CSS and JavaScript files. A small script adds what 
 
 ## Who can see it
 
-Every address of the site, including tikachokoshvili.com, is locked to the owner's Vercel account until the site is ready. To open it to everyone, go to the project on Vercel, then **Settings → Deployment Protection → Vercel Authentication**, and choose **Standard Protection**. The previews stay private.
+tikachokoshvili.com is open to everyone since December 27, 2026. The private addresses of branches open only for the owner's Vercel account. `tikachokoshvili.vercel.app`, the address Vercel gives every project, leads to tikachokoshvili.com.
+
+To lock the site again, go to the project on Vercel, then **Settings → Deployment Protection → Vercel Authentication**, and choose **All Deployments**. **Standard Protection** opens it.
 
 ## Look at it on your own computer
 
