@@ -21,7 +21,7 @@ It is a plain website: HTML, CSS and JavaScript files. A small script adds what 
 
 ## Adding or changing a project
 
-1. Change `site/js/content.js`, put the pictures in `site/img/` and their sizes in `site/js/sizes.js`. Give a changed picture a new file name, because browsers keep pictures for a day. Styles, scripts and fonts can keep their names.
+1. Change `site/js/content.js`, put the pictures in `site/img/` and their sizes in `site/js/sizes.js`. Changed files can keep their names: the script gives them a new address, so nobody sees an old version.
 2. Add its share picture as `hosting/files/share/<id>.jpg`, 1200 × 630 pixels. This is the picture people see when someone sends the link. The build stops with a message if one is missing.
 
 ## How a change goes online

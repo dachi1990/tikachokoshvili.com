@@ -175,7 +175,7 @@ void main(){
   async function shade(p,src){
     if(p.veil)return;
     try{
-      const s=await createImageBitmap(src,{resizeWidth:48,resizeHeight:32,resizeQuality:'medium'});look.drawImage(s,0,0);s.close();
+      const s=await(src.tiny||createImageBitmap(src,{resizeWidth:48,resizeHeight:32,resizeQuality:'medium'}));look.drawImage(s,0,0);s.close();
       const d=look.getImageData(0,0,48,32).data,r=crop(p.w/p.h,W/H,p.x,p.y),lin=v=>Math.pow(v/255,2.2);if(tall){r[0]=0;r[2]=1}
       const light=(x0,x1,y0,y1)=>{                                    // how bright it is there; the brighter spots decide
         const a=[],ya=Math.floor(lerp(r[1],r[3],y0)*32),yb=Math.max(ya+1,Math.ceil(lerp(r[1],r[3],y1)*32)),xa=Math.floor(lerp(r[0],r[2],x0)*48),xb=Math.max(xa+1,Math.ceil(lerp(r[0],r[2],x1)*48));

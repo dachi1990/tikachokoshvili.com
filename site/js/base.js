@@ -13,6 +13,10 @@ let LANG=0;                                                           // 0 Engli
 const tr=v=>Array.isArray(v)?v[LANG]:v;
 
 const load=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>(i.decode?i.decode():Promise.resolve()).then(()=>ok(i),()=>ok(i));i.onerror=()=>no(new Error('picture '+src));i.src=src});
+// the same for the wall: unpacked beside the page, so that nothing stands still while a large picture arrives
+let beside=!!window.createImageBitmap&&location.protocol!=='file:';
+const pixels=src=>!beside?load(src):fetch(src).then(r=>{if(!r.ok)throw new Error('picture '+src);return r.blob()}).then(async b=>{
+  const im=await createImageBitmap(b);im.tiny=createImageBitmap(b,{resizeWidth:48,resizeHeight:32,resizeQuality:'medium'});im.tiny.catch(()=>{});return im}).catch(()=>{beside=false;return load(src)});
 
 gsap.registerPlugin(CustomEase);gsap.ticker.lagSmoothing(0);
 CustomEase.create('slab','M0,0 C.62,.02 .12,1 1,1');                 // slow start, long soft landing

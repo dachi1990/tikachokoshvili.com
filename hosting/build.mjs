@@ -97,14 +97,21 @@ function pages(language) {
   ];
 }
 
-/** Adds ?v= with a print of the content to every local style, script and font, so browsers can keep them for good. */
+const print = (hash) => hash.digest('hex').slice(0, 10);
+
+/** One print of all pictures together, because the scripts put the names of the pictures together themselves. */
+const pictures = createHash('sha256');
+for (const name of (await readdir(join(site, 'img'))).sort()) pictures.update(name).update(await readFile(join(site, 'img', name)));
+const pictureVersion = print(pictures);
+
+/** Adds ?v= with a print of the content to every local style, script, font and picture, so browsers can keep them for good. */
 async function stamp(text) {
   const files = new Set(Array.from(text.matchAll(/(?<=["'(/])(?:css|js|lib|fonts)\/[\w.-]+(?=["')])/g), ([file]) => file));
   for (const file of files) {
-    const print = createHash('sha256').update(await readFile(join(dist, file))).digest('hex').slice(0, 10);
-    text = text.replaceAll(file, `${file}?v=${print}`);
+    const version = print(createHash('sha256').update(await readFile(join(dist, file))));
+    text = text.replaceAll(file, `${file}?v=${version}`);
   }
-  return text;
+  return text.replaceAll('.webp', `.webp?v=${pictureVersion}`);
 }
 
 /** The page of the site with its own head and, for browsers without JavaScript, its own text. */
@@ -163,7 +170,9 @@ await rm(dist, { recursive: true, force: true });
 await cp(site, dist, { recursive: true });
 await cp(join(root, 'hosting/files'), dist, { recursive: true });
 
-for (const file of (await readdir(join(dist, 'css'))).map((name) => join(dist, 'css', name)).concat(join(dist, '404.html'))) {
+// Scripts and styles first: the pages carry a print of what is in them.
+const parts = (await Promise.all(['js', 'css'].map(async (folder) => (await readdir(join(dist, folder))).map((name) => join(folder, name))))).flat();
+for (const file of [...parts, '404.html'].map((name) => join(dist, name))) {
   await writeFile(file, await stamp(await readFile(file, 'utf8')));
 }
 
