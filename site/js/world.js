@@ -206,7 +206,7 @@ void main(){
       const old=cur;cur=nxt;nxt=null;st.q=0;st.zoom=1;if(old&&old!==cur&&(old.old||old.once))api.drop(old)},
     lead(pic,dir,q){if(nxt!==pic){fresh(pic);nxt=pic}st.dir=dir;st.lead=q},
     async back(){st.lead=-1;await move(st,{q:0},.2+.5*st.q,'power2.out');nxt=null},
-    info(on){return move(st,{info:on?1:0},.95)},
+    info(on,d=.95){return move(st,{info:on?1:0},d)},
     front(){let b=0,m=-2;const now=st.kind==='roll'&&st.in?st.spin0+st.turn:st.spin;for(let n=0;n<COUNT;n++){const c=Math.cos(STEP*n+now);if(c>m){m=c;b=n}}return b},
     face(n,d=.9){st.aim=1;st.vel=0;return new Promise(ok=>gsap.to(st,{spin:st.spin-wrap(STEP*n+st.spin),duration:calm?.01:d,ease:'power3.inOut',overwrite:'auto',onComplete(){st.aim=0;ok()}}))},
     at(x,y){let best=-1,z=-9;for(const h of hits){if(h.z<=z)continue;let s=0,ok=true;for(let i=0;i<4;i++){const a=h.p[i],b=h.p[(i+1)%4],c=(b[0]-a[0])*(y-a[1])-(b[1]-a[1])*(x-a[0]);if(c){if(s&&Math.sign(c)!==s){ok=false;break}s=Math.sign(c)}}if(ok){best=h.id;z=h.z}}return best},
