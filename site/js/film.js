@@ -24,7 +24,7 @@ const Film=(()=>{
   }
   function stop(f){const v=f.v;gsap.killTweensOf(v);gsap.to(v,{volume:0,duration:v.muted?.01:.4,ease:'none',onComplete(){if(now!==f){v.pause();if(v.readyState)v.currentTime=0}}})}
   function run(f){if(f===now)return;const old=now;now=f;if(old)stop(old);box.classList.toggle('reeling',!!f);bar.classList.toggle('on',!!f&&!f.lost);bar.inert=!f;if(!f)return;rest=false;if(calm){halted=true;label()}else go()}
-  function label(){play.textContent=tr(halted?UI.play:UI.pause);sound.textContent=tr(loud?UI.mute:UI.sound);time.setAttribute('aria-label',tr(UI.reel));bar.setAttribute('aria-label',tr(UI.before))}
+  function label(){play.textContent=tr(halted?UI.play:UI.pause);sound.classList.toggle('loud',loud);sound.setAttribute('aria-label',tr(loud?UI.mute:UI.sound));time.setAttribute('aria-label',tr(UI.reel));bar.setAttribute('aria-label',tr(UI.before))}
   function toggle(){if(!now)return;if(halted)go();else{halted=true;now.v.pause();label()}}
   const span=()=>{const [x,w]=World.reel(now.pic);return [(x-w/2)*W,(x+w/2)*W]};
   const hit=x=>{if(!now||rest||now.lost)return false;const [a,b]=span();return x>=a&&x<=b};
