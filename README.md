@@ -36,14 +36,14 @@ A film is a picture whose name begins with `film-`. Its files go in `site/film/`
 ## How a change goes online
 
 1. Make the change on a branch and open a pull request.
-2. Vercel puts that branch on its own private address, so it can be looked at first.
+2. Vercel puts that branch on its own address and writes it into the pull request, so it can be looked at first.
 3. Merging into `main` updates tikachokoshvili.com.
 
 `main` holds only the parts of the site that have been agreed on. Versions that are still being compared stay out of it.
 
 ## Who can see it
 
-tikachokoshvili.com is open to everyone since December 27, 2026. The private addresses of branches open only for the owner's Vercel account. `tikachokoshvili.vercel.app`, the address Vercel gives every project, leads to tikachokoshvili.com.
+tikachokoshvili.com is open to everyone since December 27, 2026. The addresses of branches open for everyone who has the link, so a draft can be looked at on any phone. This repository is public too. `tikachokoshvili.vercel.app`, the address Vercel gives every project, leads to tikachokoshvili.com.
 
 To lock the site again, go to the project on Vercel, then **Settings → Deployment Protection → Vercel Authentication**, and choose **All Deployments**. **Standard Protection** opens it.
 
