@@ -291,7 +291,7 @@ ui.addEventListener('pointerover',e=>{cur.off=!!e.target.closest('a,button')});u
 const back=()=>{const w=where();if(w.lang!==LANG){LANG=w.lang;dress();if(Site.line&&drawn(Site.state))Site.line.set(Site.state)}Site.go(w.to,{back:true})};
 addEventListener('popstate',back);if(!REAL)addEventListener('hashchange',back);
 
-const middle=()=>document.documentElement.style.setProperty('--mid',tall()?'44%':'41.5%');
+const middle=()=>{const s=document.documentElement.style;s.setProperty('--mid',tall()?'44%':'41.5%');s.setProperty('--vh',H/100+'px')};      // --vh: a phone counts its address bar in 1vh, the page does not
 let rs;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(async()=>{
   if(!Site.ready||(W===innerWidth&&H===innerHeight))return;
   W=innerWidth;H=innerHeight;D=Math.min(devicePixelRatio||1,2);middle();if(World.ready)World.size();if(Site.line)Site.line.size();

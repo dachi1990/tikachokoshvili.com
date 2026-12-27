@@ -1,7 +1,7 @@
 'use strict';
 /* What everything shares: small maths, the language, loading, the pointer and a full-screen shader. */
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
-const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,touch=matchMedia('(hover: none)').matches,TEST=/[?&]test/.test(location.search);
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,touch=matchMedia('(hover: none), (pointer: coarse)').matches,TEST=/[?&]test/.test(location.search);
 let W=innerWidth,H=innerHeight,D=Math.min(devicePixelRatio||1,2);
 const clamp=(x,a=0,b=1)=>x<a?a:x>b?b:x,lerp=(a,b,k)=>a+(b-a)*k,part=(t,a,b)=>clamp((t-a)/(b-a));
 const out3=x=>1-(1-x)**3,out4=x=>1-(1-x)**4,io2=x=>x<.5?2*x*x:1-(2-2*x)**2/2,io3=x=>x<.5?4*x*x*x:1-(2-2*x)**3/2,ioSine=x=>.5-.5*Math.cos(Math.PI*x),smooth=(a,b,x)=>{x=part(x,a,b);return x*x*(3-2*x)};
